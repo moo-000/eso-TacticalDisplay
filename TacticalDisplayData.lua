@@ -10,9 +10,9 @@ local _LogDebug = TacticalDisplay.Utilities.LogDebug
 -- DB tables from base are assigned by Initialize
 local _HIDDEN_ABILITIES       -- [ability id] = ability name
 local _TRACKED_DOT_ABILITIES  -- [ability id] = ability name
-local _SIGNATURE_ABILITIES    -- [ability id] = {"main" = main ability id, "name" = ability name}
-local _SIGNATURE_BUFFS        -- [main ability id] = {"name", "duration"}
-local _SIGNATURE_PROCS        -- [main ability id] = {"name", "procRate", "maxProcs"}
+local _SIGNATURE_ABILITIES    -- [ability id] = {main = main ability id, name = ability name}
+local _SIGNATURE_BUFFS        -- [main ability id] = {name, duration}
+local _SIGNATURE_PROCS        -- [main ability id] = {name, procRate, maxProcs}
 
 local _debugLog               -- boolean
 local _minDamage              -- skip tracking if lower than this
@@ -166,8 +166,8 @@ local function GetOrCreateOpponent(key)
             numAttacks = 0,
             baseDamages = {},
             signature = {}, -- {abilityName, abilityIcon, lastUsed}
-            buffs = {},
-            procs = {},
+            buffs = {},     -- {activeStartMs, activeEndMs}
+            procs = {},     -- {def, numProc, updatedMs}
         }
         _opponentTable[key] = opponent
     end

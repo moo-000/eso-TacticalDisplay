@@ -39,6 +39,7 @@ local ROW_HIGHLIGHT_DEFAULT = { 0.0, 0.0, 0.0, 0.5 }
 local ROW_HIGHLIGHT_MAP = {
     ["Corrosive Armor"] = { 0.2, 0.8, 0.2, 0.5 },
     ["Onslaught"] = { 0.8, 0.4, 0.0, 0.5 },
+    ["Choking Pollen"] = { 0.0, 0.8, 0.4, 0.5 }, -- PvE test
 }
 
 local _visibleOpponentEntries = {} -- [index] = { opponent, isActive }
@@ -437,7 +438,7 @@ local function RenderRowContents(row, opponentEntry)
         -- only support one buff for now and no overlap
         if hlColor and not row.highlight.tdTimeline:IsPlaying() then
             row.highlight:SetCenterColor(unpack(hlColor))
-            row.highlight.tdAnimation:SetAlphaValues(1, 0.5)
+            row.highlight.tdAnimation:SetAlphaValues(1, 0.4)
             row.highlight.tdAnimation:SetDuration(buff.activeEndMs - buff.activeStartMs)
             row.highlight.tdTimeline:PlayFromStart(timeMs - buff.activeStartMs)
             break

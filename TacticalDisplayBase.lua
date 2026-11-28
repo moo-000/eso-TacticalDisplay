@@ -164,12 +164,14 @@ local SIGNATURE_ABILITY_NAMES = {
     -------------------------------------------------------
     -- In Bangkorai: Bandit Leader
     ["Shock Aura"] = { ["procRate"] = 0.1, ["maxProcs"] = 1 },
+    -- In Bangkorai: Lurchers
+    ["Choking Pollen"] = { ["duration"] = 4.5 },
     -- In Bangkorai: Werewolf
     ["Crushing Leap"] = { ["procRate"] = 1.0 / 12, ["maxProcs"] = 1 },
 }
-local _SIGNATURE_ABILITIES -- [id] = {"main" = main ability id, "name" = ability name}
-local _SIGNATURE_BUFFS     -- [main id] = {"name", "duration"}
-local _SIGNATURE_PROCS     -- [main id] = {"name", "procRate", "maxProcs"}
+local _SIGNATURE_ABILITIES -- [id] = {main = main ability id, name = ability name}
+local _SIGNATURE_BUFFS     -- [main id] = {name, duration}
+local _SIGNATURE_PROCS     -- [main id] = {name, procRate, maxProcs}
 
 -- For mitigation measurement, id to player tooltip damage
 local MEASURABLE_PLAYER_ABILITY_NAMES = {
