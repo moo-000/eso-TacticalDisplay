@@ -16,7 +16,7 @@ local _debugLog -- boolean
 local HIDDEN_ABILITY_NAMES = {
     ["Absorb Magicka"] = true,
     ["Absorb Stamina"] = true,
-    ["Atronach Lightning Storm"] = true,
+    ["Atronach Lightning Strike"] = true,
     ["Avid Boneyard"] = true,
     ["Befouled Weapon"] = true,
     ["Blockade of Frost"] = true,
@@ -27,7 +27,7 @@ local HIDDEN_ABILITY_NAMES = {
     ["Charged Weapon"] = true,
     ["Chilled"] = true,
     ["Combustion"] = true,
-    ["Concussed"] = true,
+    ["Concussion"] = true,
     ["Corrosive Drain"] = true,
     ["Deathbolt"] = true,
     ["Decrease Health"] = true,
@@ -35,7 +35,7 @@ local HIDDEN_ABILITY_NAMES = {
     ["Direwolf Gnash"] = true,
     ["Direwolf Lunge"] = true,
     ["Diseased"] = true,
-    ["Disintegrated Dragonfire"] = true,
+    ["Disintegrating Dragonfire"] = true,
     ["Fiery Weapon"] = true,
     ["Forceful"] = true,
     ["Frozen Weapon"] = true,
@@ -55,6 +55,7 @@ local HIDDEN_ABILITY_NAMES = {
     ["Shared Pain"] = true,
     ["Solar Barrage"] = true,
     ["Soul Shatter"] = true,
+    ["Static Reverberation"] = true,
     ["Summon Twilight Matriarch"] = true,
     ["Sundered"] = true,
     ["Unstable Clannfear"] = true,
@@ -247,6 +248,9 @@ local function RebuildAbilityMaps()
     _ClearTable(_HIDDEN_ABILITIES)
     for abilityName in pairs(HIDDEN_ABILITY_NAMES) do
         local idList = nameToIdList[abilityName] or {}
+        if #idList == 0 then
+            _LogError(string.format("missing hidden ability: %s", abilityName))
+        end
         for _, abilityId in ipairs(idList) do
             _HIDDEN_ABILITIES[abilityId] = abilityName
         end
@@ -259,6 +263,9 @@ local function RebuildAbilityMaps()
     _ClearTable(_TRACKED_DOT_ABILITIES)
     for abilityName in pairs(TRACKED_DOT_ABILITY_NAMES) do
         local idList = nameToIdList[abilityName] or {}
+        if #idList == 0 then
+            _LogError(string.format("missing DoT ability: %s", abilityName))
+        end
         for _, abilityId in ipairs(idList) do
             _TRACKED_DOT_ABILITIES[abilityId] = abilityName
         end
@@ -273,6 +280,9 @@ local function RebuildAbilityMaps()
     _ClearTable(_SIGNATURE_PROCS)
     for abilityName, buffOrProc in pairs(SIGNATURE_ABILITY_NAMES) do
         local idList = nameToIdList[abilityName] or {}
+        if #idList == 0 then
+            _LogError(string.format("missing signature ability: %s", abilityName))
+        end
         local mainId = FindMainAbilityId(idList)
         for _, abilityId in ipairs(idList) do
             _SIGNATURE_ABILITIES[abilityId] = {
@@ -302,6 +312,9 @@ local function RebuildAbilityMaps()
     _ClearTable(_MEASURABLE_PLAYER_ABILITIES)
     for abilityName in pairs(MEASURABLE_PLAYER_ABILITY_NAMES) do
         local idList = nameToIdList[abilityName] or {}
+        if #idList == 0 then
+            _LogError(string.format("missing measurable player ability: %s", abilityName))
+        end
         for _, abilityId in ipairs(idList) do
             if GetAbilityDescription(abilityId, nil, "player") ~= "" then
                 _MEASURABLE_PLAYER_ABILITIES[abilityId] = abilityName
