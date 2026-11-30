@@ -2,10 +2,12 @@ TacticalDisplay = TacticalDisplay or {}
 TacticalDisplay.Data = TacticalDisplay.Data or {}
 local _Data = TacticalDisplay.Data
 local _GetMeasurablePlayerDamage = TacticalDisplay.Base.GetMeasurablePlayerDamage
+local _HIDDEN_TARGET_NAMES = TacticalDisplay.Base.HIDDEN_TARGET_NAMES
 local _InvokeCallbackList = TacticalDisplay.Utilities.InvokeCallbackList
 local _GetAbilityIconCached = TacticalDisplay.Utilities.GetAbilityIconCached
 local _LogError = TacticalDisplay.Utilities.LogError
 local _LogDebug = TacticalDisplay.Utilities.LogDebug
+local _SlideWindowAverage = TacticalDisplay.Utilities.SlideWindowAverage
 
 -- DB tables from base are assigned by Initialize
 local _HIDDEN_ABILITIES       -- [ability id] = ability name
@@ -52,6 +54,9 @@ local CRITICAL_ACTION_RESULTS = {
     [ACTION_RESULT_DOT_TICK_CRITICAL] = true,
 }
 
+local REFILL_PROCS_INTERVAL = 60 -- how long to reset opponent procs after re-encounter
+local MAX_BASE_DAMAGES = 20      -- window size to track base damages (num of recent light attacks)
+
 -------------------------------------------------------------------------------
 -- Shielded damage events: buffer absorbed damages for pairing later
 -------------------------------------------------------------------------------
@@ -82,6 +87,15 @@ local function PullShieldedDamage(timeMs, sourceUnitId, targetUnitId)
             timeMs, numPulled, totalDamage, #_damageShieldBuffer))
     end
     return totalDamage
+end
+
+local function PushShieldedDamage(timeMs, sourceUnitId, targetUnitId, hitValue)
+    _damageShieldBuffer[#_damageShieldBuffer + 1] = { timeMs, sourceUnitId, targetUnitId, hitValue }
+
+    if _debugLog then
+        _LogDebug(string.format("Buffer shield damage at %d, from %d, to %d, damage %d; buffer %d",
+            timeMs, sourceUnitId, targetUnitId, hitValue, #_damageShieldBuffer))
+    end
 end
 
 local function ExpireShieldedDamage()
@@ -129,17 +143,16 @@ local function OnShieldCombatEvent(
         return
     end
 
-    local timeMs = GetGameTimeMilliseconds()
-    _damageShieldBuffer[#_damageShieldBuffer + 1] = { timeMs, sourceUnitId, targetUnitId, hitValue }
-
-    if _debugLog then
-        _LogDebug(string.format("Buffer shield damage at %d, from %d, to %d, damage %d; buffer %d",
-            timeMs, sourceUnitId, targetUnitId, hitValue, #_damageShieldBuffer))
+    if _HIDDEN_TARGET_NAMES[sourceName] or _HIDDEN_TARGET_NAMES[targetName] then
+        return
     end
+
+    local timeMs = GetGameTimeMilliseconds()
+    PushShieldedDamage(timeMs, sourceUnitId, targetUnitId, hitValue)
 end
 
 -------------------------------------------------------------------------------
--- Combat damage events
+-- Opponent updates
 -------------------------------------------------------------------------------
 
 local function GetOrCreateOpponent(key)
@@ -183,23 +196,6 @@ local function ResetOpponentSession(opponent)
     opponent.signature = opponent.signature or {}
     opponent.buffs = {}
     opponent.procs = {}
-end
-
-local MAX_BASE_DAMAGES = 20
-
-local function UpdateOpponentBaseDamage(opponent, damage)
-    local baseDamages = opponent.baseDamages
-
-    if #baseDamages >= MAX_BASE_DAMAGES then
-        table.remove(baseDamages, #baseDamages)
-    end
-    table.insert(baseDamages, 1, damage)
-
-    local total = 0
-    for _, d in ipairs(baseDamages) do
-        total = total + d
-    end
-    opponent.lastBaseDamage = math.floor(total / #baseDamages + 0.5)
 end
 
 local function RecordOpponentBuff(opponent, buffDef)
@@ -249,8 +245,7 @@ local function RecordOpponentProc(opponent, procDef)
     end
 end
 
--- Reset is called from UI when opponent is first sighted after a long time
-local function ResetOpponentProcs(opponent)
+local function RefillOpponentProcs(opponent)
     local nowMs = GetGameTimeMilliseconds()
     for sigAbilityId, sitem in pairs(opponent.signature) do
         local procDef = _SIGNATURE_PROCS[sigAbilityId]
@@ -338,6 +333,10 @@ local function UpdateOpponentSignature(opponent, isMonster)
     end
 end
 
+-------------------------------------------------------------------------------
+-- Combat events
+-------------------------------------------------------------------------------
+
 local function OnIncomingCombatEvent(
     eventCode,
     result,
@@ -365,6 +364,10 @@ local function OnIncomingCombatEvent(
         return
     end
 
+    if _HIDDEN_TARGET_NAMES[sourceName] then
+        return
+    end
+
     local sessionTimeMs = GetGameTimeMilliseconds()
     local shieldedDamage = PullShieldedDamage(sessionTimeMs, sourceUnitId, targetUnitId)
     local totalDamage = hitValue + overflow + shieldedDamage
@@ -384,7 +387,12 @@ local function OnIncomingCombatEvent(
 
     local opponentKey = zo_strformat(SI_UNIT_NAME, sourceName)
     local opponent = GetOrCreateOpponent(opponentKey)
-    opponent.lastSeen = GetTimeStamp()
+
+    local timestamp = GetTimeStamp()
+    if opponent.lastSeen + REFILL_PROCS_INTERVAL < timestamp then
+        RefillOpponentProcs(opponent)
+    end
+    opponent.lastSeen = timestamp
 
     local previousAttack = opponent.lastDealtAttack
     if previousAttack ~= nil
@@ -416,7 +424,8 @@ local function OnIncomingCombatEvent(
 
     if not isBlocked
         and abilityActionSlotType == ACTION_SLOT_TYPE_LIGHT_ATTACK then
-        UpdateOpponentBaseDamage(opponent, totalDamage)
+        opponent.lastBaseDamage = _SlideWindowAverage(
+            totalDamage, opponent.baseDamages, MAX_BASE_DAMAGES)
     end
 
     UpdateOpponentSignature(opponent, sourceType == COMBAT_UNIT_TYPE_NONE)
@@ -460,6 +469,10 @@ local function OnOutgoingCombatEvent(
         return
     end
 
+    if _HIDDEN_TARGET_NAMES[targetName] then
+        return
+    end
+
     local shieldedDamage = PullShieldedDamage(GetGameTimeMilliseconds(), sourceUnitId, targetUnitId)
     local totalDamage = hitValue + overflow + shieldedDamage
     if totalDamage == 0 then
@@ -478,15 +491,20 @@ local function OnOutgoingCombatEvent(
 
     local opponentKey = zo_strformat(SI_UNIT_NAME, targetName)
     local opponent = GetOrCreateOpponent(opponentKey)
-    opponent.lastSeen = GetTimeStamp()
+
+    local timestamp = GetTimeStamp()
+    if opponent.lastSeen + REFILL_PROCS_INTERVAL < timestamp then
+        RefillOpponentProcs(opponent)
+    end
+    opponent.lastSeen = timestamp
 
     if not isBlocked
         and not isCritical
         and shieldedDamage == 0
         and overflow == 0 then
         -- record opponent mitigation; inaccurate if damage lands right after bar-swapping or buf change
-        local sourceDamage = _GetMeasurablePlayerDamage(abilityId, abilityName)
-        if sourceDamage or 0 > 0 then
+        local sourceDamage = _GetMeasurablePlayerDamage(abilityId, abilityName) or 0
+        if sourceDamage > 0 then
             local mitigation = math.floor((1 - totalDamage / sourceDamage) * 100 + 0.5)
             if mitigation >= 0 then
                 opponent.lastMitigation = mitigation
@@ -534,6 +552,10 @@ local function OnOutgoingKillingEvent(
     if (targetType == COMBAT_UNIT_TYPE_PLAYER and sourceType == COMBAT_UNIT_TYPE_PLAYER)
         or not targetName or targetName == ""
         or not abilityName or abilityName == "" then
+        return
+    end
+
+    if _HIDDEN_TARGET_NAMES[targetName] then
         return
     end
 
@@ -668,9 +690,10 @@ end
 
 _Data.DoOpponentTimeTick = DoOpponentTimeTick
 _Data.OnOpponentUpdated = _onOpponentUpdated
-_Data.ResetOpponentProcs = ResetOpponentProcs
 
-function _Data.Initialize(savedVars)
+function _Data.Initialize(savedVars, debugLog)
+    _debugLog = debugLog
+
     local serverName = GetWorldName()
     savedVars.data = savedVars.data or {}
     savedVars.data[serverName] = savedVars.data[serverName] or {}

@@ -135,7 +135,7 @@ function _Inspector.Show()
     _table:Update(OPPONENTS_DATA_TYPE, data)
 end
 
-function _Inspector.Initialize(savedVars)
+function _Inspector.Initialize(savedVars, debugLog)
     savedVars.inspector = savedVars.inspector or _defaults
     _config = savedVars.inspector
     _FillDefaults(_config, _defaults)

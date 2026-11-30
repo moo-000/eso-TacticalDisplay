@@ -10,6 +10,20 @@ local _LogDebug = TacticalDisplay.Utilities.LogDebug
 
 local _debugLog -- boolean
 
+_Base.HIDDEN_TARGET_NAMES = {
+    ["Charged Atronach"] = true,
+    ["Greater Storm Atronach"] = true,
+    ["Skeletal Archer"] = true,
+    ["Skeletal Arcanist"] = true,
+    ["Skeletal Mage"] = true,
+    ["Storm Atronach"] = true,
+    ["Twilight Matriarch"] = true,
+    ["Twilight Tormentor"] = true,
+    ["Unstable Clannfear"] = true,
+    ["Unstable Familiar"] = true,
+    ["Volatile Familiar"] = true,
+}
+
 -- Hidden from current attack report and "recent" update.
 -- Can still be tracked if they're also signature abilities.
 -- DoTs are listed, though no effect for now (see TRACKED_DOT_ABILITIES).
@@ -24,6 +38,7 @@ local HIDDEN_ABILITY_NAMES = {
     ["Burning Embers"] = true,
     ["Burning Light"] = true,
     ["Burning"] = true,
+    ["Chaos Ball"] = true,
     ["Charged Weapon"] = true,
     ["Chilled"] = true,
     ["Combustion"] = true,
@@ -57,7 +72,9 @@ local HIDDEN_ABILITY_NAMES = {
     ["Soul Shatter"] = true,
     ["Static Reverberation"] = true,
     ["Summon Twilight Matriarch"] = true,
+    ["Summon Twilight Tormentor"] = true,
     ["Sundered"] = true,
+    ["Tri Focus"] = true,
     ["Unstable Clannfear"] = true,
     ["Unstable Core"] = true,
     ["Volatile Familiar"] = true,
@@ -397,7 +414,9 @@ end
 -- Public functions
 -------------------------------------------------------------------------------
 
-function _Base.Initialize(savedVars)
+function _Base.Initialize(savedVars, debugLog)
+    _debugLog = debugLog
+
     local serverName = GetWorldName()
     savedVars.base = savedVars.base or {}
     savedVars.base[serverName] = savedVars.base[serverName] or {}

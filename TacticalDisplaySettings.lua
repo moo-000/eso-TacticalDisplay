@@ -249,10 +249,11 @@ local function CreateSettingsUI()
 end
 
 function _Settings.CreateSavedVars()
-    return ZO_SavedVars:NewAccountWide("TacticalDisplaySavedVariables", SAVED_VARS_VERSION, nil, {})
+    local savedVars = ZO_SavedVars:NewAccountWide("TacticalDisplaySavedVariables", SAVED_VARS_VERSION, nil, {})
+    return savedVars, savedVars.settings and savedVars.settings.debugLog
 end
 
-function _Settings.Initialize(savedVars)
+function _Settings.Initialize(savedVars, debugLogs)
     savedVars.settings = savedVars.settings or _defaults
     _config = savedVars.settings
     _FillDefaults(_config, _defaults)

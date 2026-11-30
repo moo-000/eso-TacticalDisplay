@@ -3,7 +3,6 @@ TacticalDisplay.Panel = TacticalDisplay.Panel or {}
 local _Panel = TacticalDisplay.Panel
 local _DoOpponentTimeTick = TacticalDisplay.Data.DoOpponentTimeTick
 local _OnOpponentUpdated = TacticalDisplay.Data.OnOpponentUpdated
-local _ResetOpponentProcs = TacticalDisplay.Data.ResetOpponentProcs
 local _FillDefaults = TacticalDisplay.Utilities.FillDefaults
 local _SortedKeys = TacticalDisplay.Utilities.SortedKeys
 ---@diagnostic disable-next-line: undefined-global
@@ -562,7 +561,6 @@ local function AddOrUpdateVisibleOpponent(opponent, activate)
         end
     end
 
-    _ResetOpponentProcs(opponent)
     InsertVisibleOpponentAtTop(opponent)
 end
 
@@ -619,7 +617,7 @@ end
 -- Public functions
 -------------------------------------------------------------------------------
 
-function _Panel.Initialize(savedVars)
+function _Panel.Initialize(savedVars, debugLogs)
     savedVars.panel = savedVars.panel or _defaults
     _config = savedVars.panel
     _FillDefaults(_config, _defaults)
