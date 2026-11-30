@@ -8,6 +8,12 @@
 
 TacticalDisplayUtilities.lua
 TacticalDisplayBase.lua
+TacticalDisplayData_Buffs.lua
+TacticalDisplayData_Damages.lua
+TacticalDisplayData_Mitigation.lua
+TacticalDisplayData_Procs.lua
+TacticalDisplayData_Shield.lua
+TacticalDisplayData_Signature.lua
 TacticalDisplayData.lua
 TacticalDisplayInspector.lua
 TacticalDisplayPanel.lua

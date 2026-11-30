@@ -134,6 +134,6 @@ end
 -- Init
 -------------------------------------------------------------------------------
 
-function _Utilities.Initialize(savedVars, debugLogs)
+function _Utilities.Initialize(savedVars, debug)
     EVENT_MANAGER:RegisterForEvent(ON_PLAYER_ACTIVATED_NAME, EVENT_PLAYER_ACTIVATED, OnPlayerActivated)
 end

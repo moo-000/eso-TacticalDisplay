@@ -1,6 +1,7 @@
 TacticalDisplay = TacticalDisplay or {}
 TacticalDisplay.Base = TacticalDisplay.Base or {}
 local _Base = TacticalDisplay.Base
+
 local _ClearTable = TacticalDisplay.Utilities.ClearTable
 local _CopyTable = TacticalDisplay.Utilities.CopyTable
 local _CountTable = TacticalDisplay.Utilities.CountTable
@@ -345,77 +346,11 @@ local function RebuildAbilityMaps()
 end
 
 -------------------------------------------------------------------------------
--- Measure player damage abilities for calculating opponent mitigations
--------------------------------------------------------------------------------
-
--- Ability id to player damage value.
--- Value 0 means it needs updating.
--- Only listed abilities are considered measurable.
-local _measurablePlayerDamageByAbility = {}
-
-local function ExtractDamageFromAbilityDescription(description)
-    if description == nil then
-        return nil
-    end
-
-    local numberText = description:match("%d+")
-    if numberText == nil then
-        return nil
-    end
-
-    return tonumber(numberText)
-end
-
-local function ResetMeasurablePlayerDamage()
-    _ClearTable(_measurablePlayerDamageByAbility)
-    for abilityId in pairs(_MEASURABLE_PLAYER_ABILITIES) do
-        _measurablePlayerDamageByAbility[abilityId] = 0
-    end
-end
-
-local REG_PLAYER_ACTIVATED = "TacticalDisplay_Base_PlayerActivated"
-local REG_BAR_SWAPPED = "TacticalDisplay_Base_BarSwapped"
-
-local function RegisterPlayerUpdate()
-    EVENT_MANAGER:RegisterForEvent(REG_PLAYER_ACTIVATED, EVENT_PLAYER_ACTIVATED, ResetMeasurablePlayerDamage)
-    EVENT_MANAGER:RegisterForEvent(REG_BAR_SWAPPED, EVENT_ACTIVE_WEAPON_PAIR_CHANGED, ResetMeasurablePlayerDamage)
-end
-
-local function UnregisterPlayerUpdate()
-    EVENT_MANAGER:UnregisterForEvent(REG_PLAYER_ACTIVATED, EVENT_PLAYER_ACTIVATED)
-    EVENT_MANAGER:UnregisterForEvent(REG_BAR_SWAPPED, EVENT_ACTIVE_WEAPON_PAIR_CHANGED)
-end
-
-function _Base.GetMeasurablePlayerDamage(abilityId, abilityName)
-    local damage = _measurablePlayerDamageByAbility[abilityId]
-    if damage == nil then
-        return nil
-    elseif damage == 0 then
-        local descr = GetAbilityDescription(abilityId, nil, "player")
-        local newDamage = ExtractDamageFromAbilityDescription(descr)
-        if newDamage ~= nil and newDamage > 0 then
-            _measurablePlayerDamageByAbility[abilityId] = newDamage
-            if _debugLog then
-                _LogDebug(string.format("Refresh player ability %d %s = %d from: %s",
-                    abilityId, abilityName, newDamage, descr))
-            end
-            return newDamage
-        else
-            _LogError(string.format("Failed to refresh player ability %d %s from: %s",
-                abilityId, abilityName, descr))
-            return nil
-        end
-    else
-        return damage
-    end
-end
-
--------------------------------------------------------------------------------
 -- Public functions
 -------------------------------------------------------------------------------
 
-function _Base.Initialize(savedVars, debugLog)
-    _debugLog = debugLog
+function _Base.Initialize(savedVars, debug)
+    _debugLog = debug
 
     local serverName = GetWorldName()
     savedVars.base = savedVars.base or {}
@@ -449,22 +384,10 @@ function _Base.Initialize(savedVars, debugLog)
     RebuildAbilityMaps()
 end
 
-local _enabled = false
-
 function _Base.Enable()
-    if _enabled then
-        return
-    end
-    RegisterPlayerUpdate()
-    _enabled = true
 end
 
 function _Base.Disable()
-    if not _enabled then
-        return
-    end
-    UnregisterPlayerUpdate()
-    _enabled = false
 end
 
 function _Base.UpdateParameters(debug)
@@ -473,5 +396,4 @@ end
 
 function _Base.RebuildDB()
     RebuildAbilityMaps()
-    ResetMeasurablePlayerDamage()
 end

@@ -1,10 +1,13 @@
 TacticalDisplay = TacticalDisplay or {}
 TacticalDisplay.Panel = TacticalDisplay.Panel or {}
 local _Panel = TacticalDisplay.Panel
+
 local _DoOpponentTimeTick = TacticalDisplay.Data.DoOpponentTimeTick
 local _OnOpponentUpdated = TacticalDisplay.Data.OnOpponentUpdated
+
 local _FillDefaults = TacticalDisplay.Utilities.FillDefaults
 local _SortedKeys = TacticalDisplay.Utilities.SortedKeys
+
 ---@diagnostic disable-next-line: undefined-global
 local _AbilityTooltip = AbilityTooltip
 
@@ -617,7 +620,7 @@ end
 -- Public functions
 -------------------------------------------------------------------------------
 
-function _Panel.Initialize(savedVars, debugLogs)
+function _Panel.Initialize(savedVars, debug)
     savedVars.panel = savedVars.panel or _defaults
     _config = savedVars.panel
     _FillDefaults(_config, _defaults)

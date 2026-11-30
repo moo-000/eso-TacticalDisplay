@@ -1,7 +1,9 @@
 TacticalDisplay = TacticalDisplay or {}
 TacticalDisplay.Inspector = TacticalDisplay.Inspector or {}
 local _Inspector = TacticalDisplay.Inspector
+
 local _Data = TacticalDisplay.Data
+
 local _FillDefaults = TacticalDisplay.Utilities.FillDefaults
 local _LogError = TacticalDisplay.Utilities.LogError
 local _SortedKeys = TacticalDisplay.Utilities.SortedKeys
@@ -135,7 +137,7 @@ function _Inspector.Show()
     _table:Update(OPPONENTS_DATA_TYPE, data)
 end
 
-function _Inspector.Initialize(savedVars, debugLog)
+function _Inspector.Initialize(savedVars, debug)
     savedVars.inspector = savedVars.inspector or _defaults
     _config = savedVars.inspector
     _FillDefaults(_config, _defaults)

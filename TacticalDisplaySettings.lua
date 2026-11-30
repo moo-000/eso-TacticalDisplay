@@ -1,11 +1,13 @@
 TacticalDisplay = TacticalDisplay or {}
 TacticalDisplay.Settings = TacticalDisplay.Settings or {}
 local _Settings = TacticalDisplay.Settings
+
 local _Base = TacticalDisplay.Base
 local _Data = TacticalDisplay.Data
 local _Inspector = TacticalDisplay.Inspector
 local _Panel = TacticalDisplay.Panel
 local _LibAddonMenu2 = LibAddonMenu2
+
 local _CountTable = TacticalDisplay.Utilities.CountTable
 local _FillDefaults = TacticalDisplay.Utilities.FillDefaults
 
@@ -253,7 +255,7 @@ function _Settings.CreateSavedVars()
     return savedVars, savedVars.settings and savedVars.settings.debugLog
 end
 
-function _Settings.Initialize(savedVars, debugLogs)
+function _Settings.Initialize(savedVars, debug)
     savedVars.settings = savedVars.settings or _defaults
     _config = savedVars.settings
     _FillDefaults(_config, _defaults)
