@@ -3,6 +3,8 @@ TacticalDisplay.Data = TacticalDisplay.Data or {}
 local _Data = TacticalDisplay.Data
 
 local _HIDDEN_TARGET_NAMES = TacticalDisplay.Base.HIDDEN_TARGET_NAMES
+local _HIDDEN_ABILITIES = TacticalDisplay.Base.HIDDEN_ABILITIES
+local _TRACKED_DOT_ABILITIES = TacticalDisplay.Base.TRACKED_DOT_ABILITIES
 
 local _ClearOpponentBuffs = TacticalDisplay.Data.Buffs.ClearOpponentBuffs
 local _DoOpponentBuffsTick = TacticalDisplay.Data.Buffs.DoOpponentBuffsTick
@@ -26,10 +28,6 @@ local _InvokeCallbackList = TacticalDisplay.Utilities.InvokeCallbackList
 local _GetAbilityIconCached = TacticalDisplay.Utilities.GetAbilityIconCached
 local _LogError = TacticalDisplay.Utilities.LogError
 local _LogDebug = TacticalDisplay.Utilities.LogDebug
-
--- DB tables from base are assigned by Initialize
-local _HIDDEN_ABILITIES       -- [ability id] = ability name
-local _TRACKED_DOT_ABILITIES  -- [ability id] = ability name
 
 local _debugLog               -- boolean
 local _minDamage              -- skip tracking if lower than this
@@ -481,9 +479,6 @@ function _Data.Initialize(savedVars, debug)
 
     _opponentTable = savedVars.data[serverName].opponentTable
     _Data.OpponentTable = _opponentTable
-
-    _HIDDEN_ABILITIES = TacticalDisplay.Base.HIDDEN_ABILITIES
-    _TRACKED_DOT_ABILITIES = TacticalDisplay.Base.TRACKED_DOT_ABILITIES
 
     _Data.Buffs.Initialize(savedVars, debug)
     _Data.Damages.Initialize(savedVars, debug)

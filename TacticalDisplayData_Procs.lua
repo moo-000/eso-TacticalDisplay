@@ -10,14 +10,12 @@ local _Procs = TacticalDisplay.Data.Procs
 -- }
 -------------------------------------------------------------------------------
 
+local _SIGNATURE_PROCS = TacticalDisplay.Base.SIGNATURE_PROCS
 local _LogDebug = TacticalDisplay.Utilities.LogDebug
 
 local _debugLog                  -- boolean
 
 local REFILL_PROCS_INTERVAL = 60 -- how long to reset opponent procs after re-encounter
-
--- DB tables from base are assigned by Initialize
-local _SIGNATURE_PROCS -- [main ability id] = {name, procRate, maxProcs}
 
 -------------------------------------------------------------------------------
 
@@ -96,8 +94,6 @@ end
 
 function _Procs.Initialize(savedVars, debug)
     _debugLog = debug
-
-    _SIGNATURE_PROCS = TacticalDisplay.Base.SIGNATURE_PROCS
 end
 
 function _Procs.Enable()

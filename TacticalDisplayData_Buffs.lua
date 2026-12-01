@@ -10,12 +10,10 @@ local _Buffs = TacticalDisplay.Data.Buffs
 -- }
 -------------------------------------------------------------------------------
 
+local _SIGNATURE_BUFFS = TacticalDisplay.Base.SIGNATURE_BUFFS
 local _LogDebug = TacticalDisplay.Utilities.LogDebug
 
 local _debugLog -- boolean
-
--- DB tables from base are assigned by Initialize
-local _SIGNATURE_BUFFS -- [main ability id] = {name, duration}
 
 -------------------------------------------------------------------------------
 
@@ -66,8 +64,6 @@ end
 
 function _Buffs.Initialize(savedVars, debug)
     _debugLog = debug
-
-    _SIGNATURE_BUFFS = TacticalDisplay.Base.SIGNATURE_BUFFS
 end
 
 function _Buffs.Enable()

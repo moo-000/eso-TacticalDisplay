@@ -7,7 +7,7 @@
   "diagnostics.neededFileStatus": {
     "codestyle-check": "Any"
   },
-  "format.maxLineLength": 200,
+  "format.maxLineLength": 500,
   "hint.enable": true,
   "runtime.version": "Lua 5.1",
   "type.castNumberToInteger": true,

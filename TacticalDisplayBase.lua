@@ -80,7 +80,7 @@ local HIDDEN_ABILITY_NAMES = {
     ["Unstable Core"] = true,
     ["Volatile Familiar"] = true,
 }
-local _HIDDEN_ABILITIES -- [ability id] = ability name
+local _HIDDEN_ABILITIES = {} -- [ability id] = ability name
 
 -- DoT abilities to register for combat events explicitly
 -- Because there are very few DoTs to track for now.
@@ -91,7 +91,7 @@ local TRACKED_DOT_ABILITY_NAMES = {
     ["Pyrebrand"] = true,
     ["Thrive in Chaos"] = true,
 }
-local _TRACKED_DOT_ABILITIES -- [ability id] = ability name
+local _TRACKED_DOT_ABILITIES = {} -- [ability id] = ability name
 
 -- To identify opponents' builds and track buildup/charges
 local SIGNATURE_ABILITY_NAMES = {
@@ -188,9 +188,9 @@ local SIGNATURE_ABILITY_NAMES = {
     -- In Bangkorai: Werewolf
     ["Crushing Leap"] = { ["procRate"] = 1.0 / 12, ["maxProcs"] = 1 },
 }
-local _SIGNATURE_ABILITIES -- [id] = {main = main ability id, name = ability name}
-local _SIGNATURE_BUFFS     -- [main id] = {name, duration}
-local _SIGNATURE_PROCS     -- [main id] = {name, procRate, maxProcs}
+local _SIGNATURE_ABILITIES = {} -- [id] = {main = main ability id, name = ability name}
+local _SIGNATURE_BUFFS = {}     -- [main id] = {name, duration}
+local _SIGNATURE_PROCS = {}     -- [main id] = {name, procRate, maxProcs}
 
 -- For mitigation measurement, id to player tooltip damage
 local MEASURABLE_PLAYER_ABILITY_NAMES = {
@@ -205,7 +205,7 @@ local MEASURABLE_PLAYER_ABILITY_NAMES = {
     ["Light Attack (Two Handed)"] = true,
     ["Light Attack (Werewolf)"] = true,
 }
-local _MEASURABLE_PLAYER_ABILITIES -- [ability id] = ability name
+local _MEASURABLE_PLAYER_ABILITIES = {} -- [ability id] = ability name
 
 local DEAD_ICON_PATH = "/esoui/art/icons/ability_mage_065.dds"
 
@@ -349,37 +349,29 @@ end
 -- Public functions
 -------------------------------------------------------------------------------
 
+_Base.HIDDEN_ABILITIES = _HIDDEN_ABILITIES
+_Base.TRACKED_DOT_ABILITIES = _TRACKED_DOT_ABILITIES
+_Base.SIGNATURE_ABILITIES = _SIGNATURE_ABILITIES
+_Base.SIGNATURE_BUFFS = _SIGNATURE_BUFFS
+_Base.SIGNATURE_PROCS = _SIGNATURE_PROCS
+_Base.MEASURABLE_PLAYER_ABILITIES = _MEASURABLE_PLAYER_ABILITIES
+
 function _Base.Initialize(savedVars, debug)
     _debugLog = debug
 
     local serverName = GetWorldName()
     savedVars.base = savedVars.base or {}
-    savedVars.base[serverName] = savedVars.base[serverName] or {}
+    savedVars.base[serverName] = {}
     local db = savedVars.base[serverName]
 
-    db.HIDDEN_ABILITIES = db.HIDDEN_ABILITIES or {}
-    _HIDDEN_ABILITIES = db.HIDDEN_ABILITIES
-    _Base.HIDDEN_ABILITIES = db.HIDDEN_ABILITIES
-
-    db.TRACKED_DOT_ABILITIES = db.TRACKED_DOT_ABILITIES or {}
-    _TRACKED_DOT_ABILITIES = db.TRACKED_DOT_ABILITIES
-    _Base.TRACKED_DOT_ABILITIES = db.TRACKED_DOT_ABILITIES
-
-    db.SIGNATURE_ABILITIES = db.SIGNATURE_ABILITIES or {}
-    _SIGNATURE_ABILITIES = db.SIGNATURE_ABILITIES
-    _Base.SIGNATURE_ABILITIES = db.SIGNATURE_ABILITIES
-
-    db.SIGNATURE_BUFFS = db.SIGNATURE_BUFFS or {}
-    _SIGNATURE_BUFFS = db.SIGNATURE_BUFFS
-    _Base.SIGNATURE_BUFFS = db.SIGNATURE_BUFFS
-
-    db.SIGNATURE_PROCS = db.SIGNATURE_PROCS or {}
-    _SIGNATURE_PROCS = db.SIGNATURE_PROCS
-    _Base.SIGNATURE_PROCS = db.SIGNATURE_PROCS
-
-    db.MEASURABLE_PLAYER_ABILITIES = db.MEASURABLE_PLAYER_ABILITIES or {}
-    _MEASURABLE_PLAYER_ABILITIES = db.MEASURABLE_PLAYER_ABILITIES
-    _Base.MEASURABLE_PLAYER_ABILITIES = db.MEASURABLE_PLAYER_ABILITIES
+    if _debugLog then
+        db.HIDDEN_ABILITIES = _HIDDEN_ABILITIES
+        db.TRACKED_DOT_ABILITIES = _TRACKED_DOT_ABILITIES
+        db.SIGNATURE_ABILITIES = _SIGNATURE_ABILITIES
+        db.SIGNATURE_BUFFS = _SIGNATURE_BUFFS
+        db.SIGNATURE_PROCS = _SIGNATURE_PROCS
+        db.MEASURABLE_PLAYER_ABILITIES = _MEASURABLE_PLAYER_ABILITIES
+    end
 
     RebuildAbilityMaps()
 end

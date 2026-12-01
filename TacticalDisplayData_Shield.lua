@@ -9,7 +9,6 @@ local _Shield = TacticalDisplay.Data.Shield
 -------------------------------------------------------------------------------
 
 local _HIDDEN_TARGET_NAMES = TacticalDisplay.Base.HIDDEN_TARGET_NAMES
-
 local _LogDebug = TacticalDisplay.Utilities.LogDebug
 
 local _debugLog -- boolean

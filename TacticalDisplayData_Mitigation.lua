@@ -10,14 +10,12 @@ local _Mitigation = TacticalDisplay.Data.Mitigation
 -- }
 -------------------------------------------------------------------------------
 
+local _MEASURABLE_PLAYER_ABILITIES = TacticalDisplay.Base.MEASURABLE_PLAYER_ABILITIES
 local _ClearTable = TacticalDisplay.Utilities.ClearTable
 local _LogError = TacticalDisplay.Utilities.LogError
 local _LogDebug = TacticalDisplay.Utilities.LogDebug
 
--- DB tables from base are assigned by Initialize
-local _MEASURABLE_PLAYER_ABILITIES -- [ability id] = ability name
-
-local _debugLog                    -- boolean
+local _debugLog -- boolean
 
 -------------------------------------------------------------------------------
 
@@ -94,8 +92,6 @@ end
 
 function _Mitigation.Initialize(savedVars, debug)
     _debugLog = debug
-
-    _MEASURABLE_PLAYER_ABILITIES = TacticalDisplay.Base.MEASURABLE_PLAYER_ABILITIES
 end
 
 local REG_PLAYER_ACTIVATED = "TacticalDisplay_Base_PlayerActivated"

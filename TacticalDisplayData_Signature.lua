@@ -11,18 +11,15 @@ local _Signature = TacticalDisplay.Data.Signature
 -- }
 -------------------------------------------------------------------------------
 
+local _SIGNATURE_ABILITIES = TacticalDisplay.Base.SIGNATURE_ABILITIES
 local _UpdateOpponentBuff = TacticalDisplay.Data.Buffs.UpdateOpponentBuff
 local _UpdateOpponentProc = TacticalDisplay.Data.Procs.UpdateOpponentProc
-
 local _LogDebug = TacticalDisplay.Utilities.LogDebug
 local _GetAbilityIconCached = TacticalDisplay.Utilities.GetAbilityIconCached
 
--- DB tables from base are assigned by Initialize
-local _SIGNATURE_ABILITIES -- [ability id] = {main = main ability id, name = ability name}
-
-local _debugLog            -- boolean
-local _signatureTTL        -- how long to keep signature; unit = num of received attacks
-local _testMode            -- include monsters and mark all their attacks as signature
+local _debugLog     -- boolean
+local _signatureTTL -- how long to keep signature; unit = num of received attacks
+local _testMode     -- include monsters and mark all their attacks as signature
 
 -------------------------------------------------------------------------------
 
@@ -78,8 +75,6 @@ end
 
 function _Signature.Initialize(savedVars, debug)
     _debugLog = debug
-
-    _SIGNATURE_ABILITIES = TacticalDisplay.Base.SIGNATURE_ABILITIES
 end
 
 function _Signature.Enable()
