@@ -83,24 +83,11 @@ end
 
 -------------------------------------------------------------------------------
 
-local REG_PLAYER_ACTIVATED = "TacticalDisplay_Base_PlayerActivated"
-local REG_BAR_SWAPPED = "TacticalDisplay_Base_BarSwapped"
-
 local function ResetMeasurablePlayerDamage()
     _ClearTable(_measurablePlayerDamageByAbility)
     for abilityId in pairs(_MEASURABLE_PLAYER_ABILITIES) do
         _measurablePlayerDamageByAbility[abilityId] = 0
     end
-end
-
-local function RegisterPlayerUpdate()
-    EVENT_MANAGER:RegisterForEvent(REG_PLAYER_ACTIVATED, EVENT_PLAYER_ACTIVATED, ResetMeasurablePlayerDamage)
-    EVENT_MANAGER:RegisterForEvent(REG_BAR_SWAPPED, EVENT_ACTIVE_WEAPON_PAIR_CHANGED, ResetMeasurablePlayerDamage)
-end
-
-local function UnregisterPlayerUpdate()
-    EVENT_MANAGER:UnregisterForEvent(REG_PLAYER_ACTIVATED, EVENT_PLAYER_ACTIVATED)
-    EVENT_MANAGER:UnregisterForEvent(REG_BAR_SWAPPED, EVENT_ACTIVE_WEAPON_PAIR_CHANGED)
 end
 
 -------------------------------------------------------------------------------
@@ -111,12 +98,17 @@ function _Mitigation.Initialize(savedVars, debug)
     _MEASURABLE_PLAYER_ABILITIES = TacticalDisplay.Base.MEASURABLE_PLAYER_ABILITIES
 end
 
+local REG_PLAYER_ACTIVATED = "TacticalDisplay_Base_PlayerActivated"
+local REG_BAR_SWAPPED = "TacticalDisplay_Base_BarSwapped"
+
 function _Mitigation.Enable()
-    RegisterPlayerUpdate()
+    EVENT_MANAGER:RegisterForEvent(REG_PLAYER_ACTIVATED, EVENT_PLAYER_ACTIVATED, ResetMeasurablePlayerDamage)
+    EVENT_MANAGER:RegisterForEvent(REG_BAR_SWAPPED, EVENT_ACTIVE_WEAPON_PAIR_CHANGED, ResetMeasurablePlayerDamage)
 end
 
 function _Mitigation.Disable()
-    UnregisterPlayerUpdate()
+    EVENT_MANAGER:UnregisterForEvent(REG_PLAYER_ACTIVATED, EVENT_PLAYER_ACTIVATED)
+    EVENT_MANAGER:UnregisterForEvent(REG_BAR_SWAPPED, EVENT_ACTIVE_WEAPON_PAIR_CHANGED)
     ResetMeasurablePlayerDamage()
 end
 

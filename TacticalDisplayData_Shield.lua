@@ -18,9 +18,6 @@ local SHIELD_ACTION_RESULTS = {
     ACTION_RESULT_DAMAGE_SHIELDED,
 }
 
-local UPDATE_CLEANUP_NAME = "TacticalDisplay_Data_ExpireShieldDamage"
-local UPDATE_CLEANUP_INTERVAL_MS = 1000
-
 -- use very short buffer to avoid matching excluded DoTs and excluded damage abilities that are absorbed by shields.
 local SHIELD_BUFFER_DURATION_MS = 20
 
@@ -127,6 +124,9 @@ end
 function _Shield.Initialize(savedVars, debug)
     _debugLog = debug
 end
+
+local UPDATE_CLEANUP_NAME = "TacticalDisplay_Data_ExpireShieldDamage"
+local UPDATE_CLEANUP_INTERVAL_MS = 1000
 
 function _Shield.Enable()
     EVENT_MANAGER:RegisterForUpdate(UPDATE_CLEANUP_NAME, UPDATE_CLEANUP_INTERVAL_MS, ExpireShieldedDamage)
