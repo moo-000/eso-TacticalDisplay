@@ -115,7 +115,7 @@ function _Inspector.Show()
         local row = {
             name,
             opponent.lastSeen and os.date("%Y/%m/%d %H:%M:%S", GetTimeStamp()) or "?",
-            opponent.lastBaseDamage and tostring(opponent.lastBaseDamage) or "?",
+            opponent.peakDps and tostring(opponent.peakDps) or "?",
             opponent.lastMitigation and tostring(opponent.lastMitigation) .. "%" or "?",
         }
         local signature = opponent.signature or {}

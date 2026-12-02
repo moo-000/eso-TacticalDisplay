@@ -24,6 +24,7 @@ local _PullShieldedDamage = TacticalDisplay.Data.Shield.PullShieldedDamage
 local _EnsureOpponentSignature = TacticalDisplay.Data.Signature.EnsureOpponentSignature
 local _UpdateOpponentSignature = TacticalDisplay.Data.Signature.UpdateOpponentSignature
 
+local _IsTableEmpty = TacticalDisplay.Utilities.IsTableEmpty
 local _InvokeCallbackList = TacticalDisplay.Utilities.InvokeCallbackList
 local _GetAbilityIconCached = TacticalDisplay.Utilities.GetAbilityIconCached
 local _LogError = TacticalDisplay.Utilities.LogError
@@ -36,21 +37,21 @@ local _opponentTable          -- [source_or_target] = opponent data, see GetOrCr
 local _onOpponentUpdated = {} -- [caller_id] = func callback(opponent, activate or deactivate)
 
 local DAMAGE_ACTION_RESULTS = {
-    ACTION_RESULT_DAMAGE,
-    ACTION_RESULT_CRITICAL_DAMAGE,
+    [ACTION_RESULT_DAMAGE] = true,
+    [ACTION_RESULT_CRITICAL_DAMAGE] = true,
     -- ACTION_RESULT_REFLECTED_DAMAGE, -- FIXME: how to handle this??
-    ACTION_RESULT_BLOCKED_DAMAGE,
+    [ACTION_RESULT_BLOCKED_DAMAGE] = true,
 }
 
 local KILLING_ACTION_RESULTS = {
-    ACTION_RESULT_KILLING_BLOW,
-    ACTION_RESULT_DIED,
-    ACTION_RESULT_DIED_XP,
+    [ACTION_RESULT_KILLING_BLOW] = true,
+    [ACTION_RESULT_DIED] = true,
+    [ACTION_RESULT_DIED_XP] = true,
 }
 
 local DOT_ACTION_RESULTS = {
-    ACTION_RESULT_DOT_TICK,
-    ACTION_RESULT_DOT_TICK_CRITICAL,
+    [ACTION_RESULT_DOT_TICK] = true,
+    [ACTION_RESULT_DOT_TICK_CRITICAL] = true,
 }
 
 local BLOCKED_ACTION_RESULTS = {
@@ -88,8 +89,8 @@ local function GetOrCreateOpponent(key)
         --     sessionTimeMs = 10520,
         -- },
         -- Data.Damages module
-        baseDamages = {},
-        lastBaseDamage = 0,
+        damages = nil,
+        peakDps = 0,
         -- Data.Mitigation module
         lastMitigation = 0,
         -- Data.Buffs module
@@ -156,8 +157,7 @@ local function OnIncomingCombatEvent(
 )
     if (targetType == COMBAT_UNIT_TYPE_PLAYER and sourceType == COMBAT_UNIT_TYPE_PLAYER)
         or not targetName or targetName == ""
-        or not abilityName or abilityName == ""
-        or _HIDDEN_ABILITIES[abilityId] ~= nil then
+        or not abilityName or abilityName == "" then
         return
     end
 
@@ -181,57 +181,61 @@ local function OnIncomingCombatEvent(
 
     local isBlocked = BLOCKED_ACTION_RESULTS[result]
     local isCritical = CRITICAL_ACTION_RESULTS[result]
+    local isDoT = DOT_ACTION_RESULTS[result]
+    local hideAttack = _HIDDEN_ABILITIES[abilityId] ~= nil
+        or (isDoT and not _TRACKED_DOT_ABILITIES[abilityId])
 
     local opponentKey = zo_strformat(SI_UNIT_NAME, sourceName)
     local opponent = GetOrCreateOpponent(opponentKey)
 
-    local timestamp = GetTimeStamp()
-    _RefillOpponentProcs(opponent, timestamp, opponent.signature)
-    opponent.lastSeen = timestamp
+    if not hideAttack then
+        local timestamp = GetTimeStamp()
+        _RefillOpponentProcs(opponent, timestamp, opponent.signature)
+        opponent.lastSeen = timestamp
 
-    local previousAttack = opponent.lastDealtAttack
-    if previousAttack ~= nil
-        and previousAttack.abilityName == abilityName
-        and previousAttack.sessionTimeMs ~= nil
-        and previousAttack.sessionTimeMs <= sessionTimeMs
-        and previousAttack.sessionTimeMs >= sessionTimeMs - 100 then
-        previousAttack.abilityId = abilityId
-        previousAttack.abilityIcon = _GetAbilityIconCached(abilityId) or previousAttack.abilityIcon
-        previousAttack.damage = previousAttack.damage + totalDamage
-        previousAttack.isCritical = isCritical
-        previousAttack.isBlocked = isBlocked
-        previousAttack.isShielded = shieldedDamage > 0
-        previousAttack.sessionTimeMs = sessionTimeMs
-    else
-        opponent.lastDealtAttack = {
-            abilityId = abilityId,
-            abilityName = abilityName,
-            abilityIcon = _GetAbilityIconCached(abilityId) or nil,
-            damage = totalDamage,
-            isCritical = isCritical,
-            isBlocked = isBlocked,
-            isShielded = shieldedDamage > 0,
-            sessionTimeMs = sessionTimeMs,
-        }
+        local previousAttack = opponent.lastDealtAttack
+        if previousAttack ~= nil
+            and previousAttack.abilityName == abilityName
+            and previousAttack.sessionTimeMs ~= nil
+            and previousAttack.sessionTimeMs <= sessionTimeMs
+            and previousAttack.sessionTimeMs >= sessionTimeMs - 100 then
+            previousAttack.abilityId = abilityId -- could be different id with the same name
+            previousAttack.abilityIcon = _GetAbilityIconCached(abilityId) or previousAttack.abilityIcon
+            previousAttack.damage = previousAttack.damage + totalDamage
+            previousAttack.isCritical = isCritical
+            previousAttack.isBlocked = isBlocked
+            previousAttack.isShielded = shieldedDamage > 0
+            previousAttack.sessionTimeMs = sessionTimeMs
+        else
+            opponent.lastDealtAttack = {
+                abilityId = abilityId,
+                abilityName = abilityName,
+                abilityIcon = _GetAbilityIconCached(abilityId) or nil,
+                damage = totalDamage,
+                isCritical = isCritical,
+                isBlocked = isBlocked,
+                isShielded = shieldedDamage > 0,
+                sessionTimeMs = sessionTimeMs,
+            }
+        end
+
+        _UpdateOpponentSignature(opponent, sourceType == COMBAT_UNIT_TYPE_NONE)
     end
 
-    if not isBlocked
-        and abilityActionSlotType == ACTION_SLOT_TYPE_LIGHT_ATTACK then
-        _UpdateOpponentDamages(opponent, totalDamage)
+    if not isBlocked and _IsTableEmpty(opponent.buffs) then
+        _UpdateOpponentDamages(opponent, totalDamage, sessionTimeMs, not isDoT)
     end
 
-    _UpdateOpponentSignature(opponent, sourceType == COMBAT_UNIT_TYPE_NONE)
-
-    if _debugLog then
-        _LogDebug(string.format("Incoming from [%s]: %d %s, %d+%d+%d %s(base %d): %d %d %d",
-            opponentKey, abilityId, abilityName,
-            hitValue, overflow, shieldedDamage,
-            (isCritical and "C" or "") .. (isBlocked and "B" or ""),
-            opponent.lastBaseDamage,
-            result, sourceUnitId, targetUnitId))
+    if not hideAttack then
+        if _debugLog then
+            _LogDebug(string.format("Incoming from [%s]: %d %s, %d+%d+%d %s: %d %d %d",
+                opponentKey, abilityId, abilityName,
+                hitValue, overflow, shieldedDamage,
+                (isCritical and "C" or "") .. (isBlocked and "B" or ""),
+                result, sourceUnitId, targetUnitId))
+        end
+        _InvokeCallbackList(_onOpponentUpdated, opponent, true)
     end
-
-    _InvokeCallbackList(_onOpponentUpdated, opponent, true)
 end
 
 local function OnOutgoingCombatEvent(
@@ -256,8 +260,7 @@ local function OnOutgoingCombatEvent(
 )
     if (targetType == COMBAT_UNIT_TYPE_PLAYER and sourceType == COMBAT_UNIT_TYPE_PLAYER)
         or not targetName or targetName == ""
-        or not abilityName or abilityName == ""
-        or _HIDDEN_ABILITIES[abilityId] ~= nil then
+        or not abilityName or abilityName == "" then
         return
     end
 
@@ -275,6 +278,11 @@ local function OnOutgoingCombatEvent(
         end
         return
     elseif totalDamage < _minDamage then
+        return
+    end
+
+    if _HIDDEN_ABILITIES[abilityId] ~= nil then
+        -- There is no use of outgoing damage except calculating mitigation
         return
     end
 
@@ -364,10 +372,13 @@ local function RegisterForCombatEvents()
     for actionResult, callbackPair in pairs(_ShieldEventHandlers()) do
         handlers[actionResult] = callbackPair
     end
-    for _, actionResult in ipairs(DAMAGE_ACTION_RESULTS) do
+    for actionResult in pairs(DAMAGE_ACTION_RESULTS) do
         handlers[actionResult] = { OnIncomingCombatEvent, OnOutgoingCombatEvent }
     end
-    for _, actionResult in ipairs(KILLING_ACTION_RESULTS) do
+    for actionResult in pairs(DOT_ACTION_RESULTS) do
+        handlers[actionResult] = { OnIncomingCombatEvent, nil }
+    end
+    for actionResult in pairs(KILLING_ACTION_RESULTS) do
         handlers[actionResult] = { nil, OnOutgoingKillingEvent }
     end
 
@@ -420,29 +431,6 @@ local function RegisterForCombatEvents()
                 end
             end
             _combatEventRegistrations[#_combatEventRegistrations + 1] = outReg
-        end
-    end
-
-    -- Register for each of tracked DoT abilities as there are very few we need.
-    -- Track incoming DoTs only. No reason to track outgoing DoTs yet.
-    for _, actionResult in ipairs(DOT_ACTION_RESULTS) do
-        for abilityId in pairs(_TRACKED_DOT_ABILITIES) do
-            local dotReg = INCOMING_COMBAT_EVENT_PREFIX .. tostring(actionResult) .. "_" .. tostring(abilityId)
-            EVENT_MANAGER:RegisterForEvent(dotReg, EVENT_COMBAT_EVENT, OnIncomingCombatEvent)
-            if not EVENT_MANAGER:AddFilterForEvent(
-                    dotReg,
-                    EVENT_COMBAT_EVENT,
-                    REGISTER_FILTER_IS_ERROR, false,
-                    ---@diagnostic disable-next-line: redundant-parameter
-                    REGISTER_FILTER_TARGET_COMBAT_UNIT_TYPE, COMBAT_UNIT_TYPE_PLAYER,
-                    ---@diagnostic disable-next-line: redundant-parameter
-                    REGISTER_FILTER_COMBAT_RESULT, actionResult,
-                    ---@diagnostic disable-next-line: redundant-parameter
-                    REGISTER_FILTER_ABILITY_ID, abilityId
-                ) then
-                _LogError(string.format("Failed to apply filter for %s", dotReg))
-            end
-            _combatEventRegistrations[#_combatEventRegistrations + 1] = dotReg
         end
     end
 

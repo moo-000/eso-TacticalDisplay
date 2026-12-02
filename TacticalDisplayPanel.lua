@@ -139,7 +139,7 @@ local function CreateUI()
     _backdrop:SetExcludeFromResizeToFitExtents(true)
     _backdrop:SetAnchorFill(_window)
     _backdrop:SetDrawLayer(DL_BACKGROUND)
-    _backdrop:SetCenterColor(0.3, 0.3, 0.3, 0.3)
+    _backdrop:SetCenterColor(0.0, 0.0, 0.0, 0.3)
     _backdrop:SetEdgeColor(1.0, 1.0, 1.0, 0.5)
     _backdrop:SetEdgeTexture("EsoUI/Art/Tooltips/UI-Border.dds", 8, 8, 2, 0)
     _backdrop:SetMouseEnabled(false)
@@ -372,8 +372,8 @@ local function RenderRowContents(row, opponentEntry)
         ClearRowSignature(row, i)
     end
 
-    if (opponent.lastBaseDamage or 0) > 0 then
-        row.ddLabel:SetText(string.format("%d||", opponent.lastBaseDamage))
+    if (opponent.peakDps or 0) > 0 then
+        row.ddLabel:SetText(string.format("%.1fk||", opponent.peakDps / 1000))
         row.ddLabel:SetColor(1, 1, 1, 1.0)
     else
         row.ddLabel:SetText("0000||")

@@ -6,6 +6,10 @@ local _Utilities = TacticalDisplay.Utilities
 -- Basics
 -------------------------------------------------------------------------------
 
+function _Utilities.IsTableEmpty(tbl)
+    return next(tbl) == nil
+end
+
 function _Utilities.ClearTable(tbl)
     for key in pairs(tbl) do
         tbl[key] = nil
