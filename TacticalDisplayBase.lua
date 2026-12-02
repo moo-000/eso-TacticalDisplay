@@ -13,6 +13,8 @@ local _debugLog -- boolean
 
 _Base.HIDDEN_TARGET_NAMES = {
     ["Charged Atronach"] = true,
+    ["Eternal Guardian"] = true,
+    ["Feral Guardian"] = true,
     ["Greater Storm Atronach"] = true,
     ["Skeletal Archer"] = true,
     ["Skeletal Arcanist"] = true,
@@ -23,6 +25,7 @@ _Base.HIDDEN_TARGET_NAMES = {
     ["Unstable Clannfear"] = true,
     ["Unstable Familiar"] = true,
     ["Volatile Familiar"] = true,
+    ["Wild Guardian"] = true,
 }
 
 -- Hidden from current attack report and "recent" update.
