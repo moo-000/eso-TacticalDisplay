@@ -77,17 +77,16 @@ local function GetOrCreateOpponent(key)
         name = key,
         lastSeen = 0,
         lastDied = 0,
-        lastDealtAttack = nil,
-        -- {
-        --     abilityId = 123,
-        --     abilityIcon = nil,
-        --     abilityName = "Bash",
-        --     damage = 100,
-        --     isCritical = true,
-        --     isBlocked = false,
-        --     isShielded = false,
-        --     sessionTimeMs = 10520,
-        -- },
+        lastDealtAttack = {
+            abilityId = 0,
+            abilityIcon = nil,
+            abilityName = nil,
+            damage = 0,
+            isCritical = false,
+            isBlocked = false,
+            isShielded = false,
+            sessionTimeMs = nil,
+        },
         -- Data.Damages module
         damages = nil,
         peakDps = 0,
@@ -113,6 +112,17 @@ end
 local function ResetOpponentSession(opponent)
     if opponent.lastDealtAttack then
         opponent.lastDealtAttack.sessionTimeMs = nil
+    else
+        opponent.lastDealtAttack = {
+            abilityId = 0,
+            abilityIcon = nil,
+            abilityName = nil,
+            damage = 0,
+            isCritical = false,
+            isBlocked = false,
+            isShielded = false,
+            sessionTimeMs = nil,
+        }
     end
     _EnsureOpponentSignature(opponent)
     _EnsureOpponentDamages(opponent)
@@ -193,31 +203,24 @@ local function OnIncomingCombatEvent(
         _RefillOpponentProcs(opponent, timestamp, opponent.signature)
         opponent.lastSeen = timestamp
 
-        local previousAttack = opponent.lastDealtAttack
-        if previousAttack ~= nil
-            and previousAttack.abilityName == abilityName
-            and previousAttack.sessionTimeMs ~= nil
-            and previousAttack.sessionTimeMs <= sessionTimeMs
-            and previousAttack.sessionTimeMs >= sessionTimeMs - 100 then
-            previousAttack.abilityId = abilityId -- could be different id with the same name
-            previousAttack.abilityIcon = _GetAbilityIconCached(abilityId) or previousAttack.abilityIcon
-            previousAttack.damage = previousAttack.damage + totalDamage
-            previousAttack.isCritical = isCritical
-            previousAttack.isBlocked = isBlocked
-            previousAttack.isShielded = shieldedDamage > 0
-            previousAttack.sessionTimeMs = sessionTimeMs
+        local lastDealtAttack = opponent.lastDealtAttack
+        if lastDealtAttack.abilityName == abilityName
+            and lastDealtAttack.sessionTimeMs ~= nil
+            and lastDealtAttack.sessionTimeMs <= sessionTimeMs
+            and lastDealtAttack.sessionTimeMs >= sessionTimeMs - 100 then
+            lastDealtAttack.abilityId = abilityId -- could be different id with the same name
+            lastDealtAttack.abilityIcon = _GetAbilityIconCached(abilityId) or lastDealtAttack.abilityIcon
+            lastDealtAttack.damage = lastDealtAttack.damage + totalDamage
         else
-            opponent.lastDealtAttack = {
-                abilityId = abilityId,
-                abilityName = abilityName,
-                abilityIcon = _GetAbilityIconCached(abilityId) or nil,
-                damage = totalDamage,
-                isCritical = isCritical,
-                isBlocked = isBlocked,
-                isShielded = shieldedDamage > 0,
-                sessionTimeMs = sessionTimeMs,
-            }
+            lastDealtAttack.abilityId = abilityId
+            lastDealtAttack.abilityName = abilityName
+            lastDealtAttack.abilityIcon = _GetAbilityIconCached(abilityId)
+            lastDealtAttack.damage = totalDamage
         end
+        lastDealtAttack.isCritical = isCritical
+        lastDealtAttack.isBlocked = isBlocked
+        lastDealtAttack.isShielded = shieldedDamage > 0
+        lastDealtAttack.sessionTimeMs = sessionTimeMs
 
         _UpdateOpponentSignature(opponent, sourceType == COMBAT_UNIT_TYPE_NONE)
     end

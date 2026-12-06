@@ -33,7 +33,7 @@ function _Signature.UpdateOpponentSignature(opponent, isMonster)
     local numAttacks = opponent.numAttacks
 
     local lastDealtAttack = opponent.lastDealtAttack
-    if not lastDealtAttack then
+    if not lastDealtAttack.sessionTimeMs then
         return
     end
 

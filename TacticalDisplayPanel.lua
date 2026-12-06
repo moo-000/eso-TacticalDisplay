@@ -395,24 +395,24 @@ local function RenderRowContents(row, opponentEntry)
     local abilityName = nil
     local attackMarkupParts = {}
 
-    if opponent.lastDealtAttack then
-        local attack = opponent.lastDealtAttack
-        attackIcon = attack.abilityIcon
-        abilityName = attack.abilityName
+    local lastDealtAttack = opponent.lastDealtAttack
+    if lastDealtAttack.sessionTimeMs then
+        attackIcon = lastDealtAttack.abilityIcon
+        abilityName = lastDealtAttack.abilityName
 
         local abilityMarkup
-        if attack.isCritical then
+        if lastDealtAttack.isCritical then
             abilityMarkup = "|cFFFF00" .. abilityName .. "|r"
         else
             abilityMarkup = abilityName
         end
         attackMarkupParts[#attackMarkupParts + 1] = abilityMarkup
 
-        local damageText = tostring(attack.damage)
+        local damageText = tostring(lastDealtAttack.damage)
         local damageMarkup
-        if attack.isBlocked then
+        if lastDealtAttack.isBlocked then
             damageMarkup = "|c7F00FF" .. damageText .. "|r"
-        elseif attack.isShielded then
+        elseif lastDealtAttack.isShielded then
             damageMarkup = "|c00FF00" .. damageText .. "|r"
         else
             damageMarkup = damageText

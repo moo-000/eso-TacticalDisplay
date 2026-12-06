@@ -25,8 +25,8 @@ local BUCKETS_PER_SEC = 1000 / BUCKET_MS
 local WINDOW_SECONDS = 1
 local WINDOW_BUCKETS = WINDOW_SECONDS * BUCKETS_PER_SEC
 
-local OLD_WEIGHT_FACTOR = 0.4
-local NEW_WEIGHT_FACTOR = 0.6
+local OLD_WEIGHT_FACTOR = 0.7
+local NEW_WEIGHT_FACTOR = 0.3
 
 local function GetRingSlot(bucketPos)
     return (bucketPos % WINDOW_BUCKETS) + 1
