@@ -86,6 +86,9 @@ local function GetOrCreateOpponent(key)
             isBlocked = false,
             isShielded = false,
             sessionTimeMs = nil,
+            updatedSignature = false, -- Data.Signature
+            updatedBuff = false,      -- Data.Buffs
+            updatedProc = false,      -- Data.Procs
         },
         -- Data.Damages module
         damages = nil,
@@ -122,6 +125,9 @@ local function ResetOpponentSession(opponent)
             isBlocked = false,
             isShielded = false,
             sessionTimeMs = nil,
+            updatedSignature = false,
+            updatedBuff = false,
+            updatedProc = false,
         }
     end
     _EnsureOpponentSignature(opponent)
@@ -222,7 +228,8 @@ local function OnIncomingCombatEvent(
         lastDealtAttack.isShielded = shieldedDamage > 0
         lastDealtAttack.sessionTimeMs = sessionTimeMs
 
-        _UpdateOpponentSignature(opponent, sourceType == COMBAT_UNIT_TYPE_NONE)
+        lastDealtAttack.updatedSignature, lastDealtAttack.updatedBuff, lastDealtAttack.updatedProc =
+            _UpdateOpponentSignature(opponent, sourceType == COMBAT_UNIT_TYPE_NONE)
     end
 
     if not isBlocked and _IsTableEmpty(opponent.buffs) then

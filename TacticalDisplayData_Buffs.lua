@@ -37,15 +37,16 @@ function _Buffs.DoOpponentBuffsTick(opponent, timeMs)
     return changed
 end
 
+-- Returns buffUpdated
 function _Buffs.UpdateOpponentBuff(opponent, mainAbilityId, timeMs)
     local buffDef = _SIGNATURE_BUFFS[mainAbilityId]
     if not buffDef then
-        return
+        return false
     end
 
     local ongoingBuff = opponent.buffs[buffDef.name]
     if not ongoingBuff then
-        ongoingBuff = {}
+        ongoingBuff = { def = buffDef }
         opponent.buffs[buffDef.name] = ongoingBuff
     end
 
@@ -57,6 +58,9 @@ function _Buffs.UpdateOpponentBuff(opponent, mainAbilityId, timeMs)
         if _debugLog then
             _LogDebug(string.format("add buff %s on %s at %d", buffDef.name, opponent.name, timeMs))
         end
+        return true
+    else
+        return false
     end
 end
 

@@ -17,6 +17,7 @@ local function OnAddonLoaded(_, addonName)
     _TacticalDisplay.Base.Initialize(savedVars, debugLog)
     _TacticalDisplay.Data.Initialize(savedVars, debugLog)
     _TacticalDisplay.Inspector.Initialize(savedVars, debugLog)
+    _TacticalDisplay.Notice.Initialize(savedVars, debugLog)
     _TacticalDisplay.Panel.Initialize(savedVars, debugLog)
     _TacticalDisplay.Settings.Initialize(savedVars, debugLog)
 end

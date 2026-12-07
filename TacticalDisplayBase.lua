@@ -109,7 +109,7 @@ local SIGNATURE_ABILITY_NAMES = {
     ["Flame Lash"] = true,
     ["Molten Whip"] = true,
     -- Class: Dragonknight: Earthen Heart
-    ["Corrosive Armor"] = { ["duration"] = 10 },
+    ["Corrosive Armor"] = { ["duration"] = 10, ["color"] = { 0.2, 0.8, 0.2, 0.5 } },
     -- Class: Necromancer: Grave Lord
     ["Glacial Colossus"] = true,
     ["Pestilent Colossus"] = true,
@@ -151,7 +151,7 @@ local SIGNATURE_ABILITY_NAMES = {
     ["Power Slam"] = true,
     ["Reverberating Bash"] = true,
     -- Weapon: Two Handed
-    ["Onslaught"] = { ["duration"] = 8 },
+    ["Onslaught"] = { ["duration"] = 8, ["color"] = { 0.8, 0.4, 0.0, 0.5 } },
     ["Dizzying Swing"] = true,
     ["Wrecking Blow"] = true,
     -- World: Vampire
@@ -187,7 +187,7 @@ local SIGNATURE_ABILITY_NAMES = {
     -- In Bangkorai: Bandit Leader
     ["Shock Aura"] = { ["procRate"] = 0.1, ["maxProcs"] = 1 },
     -- In Bangkorai: Lurchers
-    ["Choking Pollen"] = { ["duration"] = 4.5 },
+    ["Choking Pollen"] = { ["duration"] = 4.5, ["color"] = { 0.0, 0.8, 0.4, 0.5 } },
     -- In Bangkorai: Werewolf
     ["Crushing Leap"] = { ["procRate"] = 1.0 / 12, ["maxProcs"] = 1 },
 }

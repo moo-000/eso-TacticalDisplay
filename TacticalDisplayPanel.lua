@@ -38,11 +38,6 @@ local OPPONENT_ATTACK_ICON_MARGIN = 6
 local OPPONENT_ATTACK_ICON_SIZE = 20
 
 local ROW_HIGHLIGHT_DEFAULT = { 0.0, 0.0, 0.0, 0.5 }
-local ROW_HIGHLIGHT_MAP = {
-    ["Corrosive Armor"] = { 0.2, 0.8, 0.2, 0.5 },
-    ["Onslaught"] = { 0.8, 0.4, 0.0, 0.5 },
-    ["Choking Pollen"] = { 0.0, 0.8, 0.4, 0.5 }, -- PvE test
-}
 
 local _visibleOpponentEntries = {} -- [index] = { opponent, isActive }
 
@@ -435,8 +430,8 @@ local function RenderRowContents(row, opponentEntry)
         row.needsNotice = false
     end
 
-    for buffName, buff in pairs(opponent.buffs) do
-        local hlColor = ROW_HIGHLIGHT_MAP[buffName]
+    for _, buff in pairs(opponent.buffs) do
+        local hlColor = buff.def.color
         -- only support one buff for now and no overlap
         if hlColor and not row.highlight.tdTimeline:IsPlaying() then
             row.highlight:SetCenterColor(unpack(hlColor))
@@ -609,8 +604,6 @@ local function CleanupOpponentEntries()
     end
 end
 
-local OPPONENT_UPDATE_NAME = "TacticalDisplayPanel_Update"
-
 local function OnOpponentUpdated(opponent, activate)
     AddOrUpdateVisibleOpponent(opponent, activate)
     ScheduleRenderTask()
@@ -627,6 +620,8 @@ function _Panel.Initialize(savedVars, debug)
 
     CreateUI()
 end
+
+local OPPONENT_UPDATE_NAME = "TacticalDisplayPanel_Update"
 
 function _Panel.Enable()
     if _isPanelEnabled then

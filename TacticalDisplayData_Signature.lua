@@ -28,17 +28,19 @@ function _Signature.EnsureOpponentSignature(opponent)
     opponent.signature = opponent.signature or {}
 end
 
+-- returns {updatedSignature, updatedBuff, updatedProc}
 function _Signature.UpdateOpponentSignature(opponent, isMonster)
     opponent.numAttacks = opponent.numAttacks + 1
     local numAttacks = opponent.numAttacks
 
     local lastDealtAttack = opponent.lastDealtAttack
     if not lastDealtAttack.sessionTimeMs then
-        return
+        return false, false, false
     end
 
     local maybeSigDef = _SIGNATURE_ABILITIES[lastDealtAttack.abilityId]
     local signature = opponent.signature
+    local updatedSignature, updatedBuff, updatedProc
 
     if (_testMode and isMonster) or maybeSigDef ~= nil then
         local mainAbilityId = maybeSigDef and maybeSigDef.main or lastDealtAttack.abilityId
@@ -51,9 +53,10 @@ function _Signature.UpdateOpponentSignature(opponent, isMonster)
             signature[mainAbilityId] = sitem
         end
         sitem.lastUsed = numAttacks
+        updatedSignature = true
 
-        _UpdateOpponentBuff(opponent, mainAbilityId, lastDealtAttack.sessionTimeMs)
-        _UpdateOpponentProc(opponent, mainAbilityId, lastDealtAttack.sessionTimeMs)
+        updatedBuff = _UpdateOpponentBuff(opponent, mainAbilityId, lastDealtAttack.sessionTimeMs)
+        updatedProc = _UpdateOpponentProc(opponent, mainAbilityId, lastDealtAttack.sessionTimeMs)
     end
 
     if numAttacks % 10 == 0 then
@@ -69,6 +72,8 @@ function _Signature.UpdateOpponentSignature(opponent, isMonster)
             end
         end
     end
+
+    return updatedSignature, updatedBuff, updatedProc
 end
 
 -------------------------------------------------------------------------------

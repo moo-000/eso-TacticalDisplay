@@ -5,6 +5,7 @@ local _Settings = TacticalDisplay.Settings
 local _Base = TacticalDisplay.Base
 local _Data = TacticalDisplay.Data
 local _Inspector = TacticalDisplay.Inspector
+local _Notice = TacticalDisplay.Notice
 local _Panel = TacticalDisplay.Panel
 local _LibAddonMenu2 = LibAddonMenu2
 
@@ -18,6 +19,7 @@ local _defaults = {
     minDamage = 400,
     testMode = false,
     signatureTTL = 600,
+    noticeEnabled = true,
     panelEnabled = true,
     panelActiveDuration = 2,
     panelVisibleDuration = 60,
@@ -36,6 +38,12 @@ local function ApplySettings()
         _Data.Enable()
     else
         _Data.Disable()
+    end
+
+    if _config.enabled and _config.noticeEnabled then
+        _Notice.Enable()
+    else
+        _Notice.Disable()
     end
 
     if _config.enabled and _config.panelEnabled then
@@ -58,6 +66,7 @@ end
 local function UpdateParameters()
     _Base.UpdateParameters(_config.debugLog)
     _Data.UpdateParameters(_config.debugLog, _config.minDamage, _config.testMode, _config.signatureTTL)
+    _Notice.UpdateParameters(_config.debugLog)
     _Panel.UpdateParameters(_config.panelActiveDuration, _config.panelVisibleDuration)
 end
 
@@ -182,6 +191,26 @@ local function CreateSettingsUI()
                     end,
                     func = function()
                         _Panel.ResetLayout()
+                    end,
+                },
+            },
+        },
+        {
+            type = "submenu",
+            name = "Opponents Notice",
+            disabled = function()
+                return not _config.enabled
+            end,
+            controls = {
+                {
+                    type = "checkbox",
+                    name = "Enable Notice",
+                    getFunc = function()
+                        return _config.noticeEnabled
+                    end,
+                    setFunc = function(enabled)
+                        _config.noticeEnabled = enabled
+                        ApplySettings()
                     end,
                 },
             },

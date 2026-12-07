@@ -69,10 +69,11 @@ function _Procs.RefillOpponentProcs(opponent, now, sourceAbilities)
     end
 end
 
+-- Returns procUpdated
 function _Procs.UpdateOpponentProc(opponent, mainAbilityId, nowMs)
     local procDef = _SIGNATURE_PROCS[mainAbilityId]
     if not procDef then
-        return
+        return false
     end
 
     local ongoingProc = opponent.procs[procDef.name]
@@ -88,6 +89,7 @@ function _Procs.UpdateOpponentProc(opponent, mainAbilityId, nowMs)
         _LogDebug(string.format("proc %s fired from %s at %d, remain %d",
             procDef.name, opponent.name, nowMs, ongoingProc.numProc))
     end
+    return true
 end
 
 -------------------------------------------------------------------------------
