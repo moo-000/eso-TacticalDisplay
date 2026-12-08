@@ -37,6 +37,7 @@ local HIDDEN_ABILITY_NAMES = {
     ["Atronach Lightning Strike"] = true,
     ["Avid Boneyard"] = true,
     ["Befouled Weapon"] = true,
+    ["Blighted Blastbones"] = true,
     ["Blockade of Frost"] = true,
     ["Blockade of Storms"] = true,
     ["Burning Embers"] = true,

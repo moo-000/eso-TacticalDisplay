@@ -7,6 +7,8 @@ local _Data = TacticalDisplay.Data
 local _Inspector = TacticalDisplay.Inspector
 local _Notice = TacticalDisplay.Notice
 local _Panel = TacticalDisplay.Panel
+local _Refresh = TacticalDisplay.Refresh
+
 local _LibAddonMenu2 = LibAddonMenu2
 
 local _CountTable = TacticalDisplay.Utilities.CountTable
@@ -23,6 +25,7 @@ local _defaults = {
     panelEnabled = true,
     panelActiveDuration = 2,
     panelVisibleDuration = 60,
+    refreshEnabled = true,
 }
 
 local SAVED_VARS_VERSION = 3
@@ -51,6 +54,12 @@ local function ApplySettings()
     else
         _Panel.Disable()
     end
+
+    if _config.enabled and _config.refreshEnabled then
+        _Refresh.Enable()
+    else
+        _Refresh.Disable()
+    end
 end
 
 local function RebuildDBAndApply()
@@ -68,6 +77,7 @@ local function UpdateParameters()
     _Data.UpdateParameters(_config.debugLog, _config.minDamage, _config.testMode, _config.signatureTTL)
     _Notice.UpdateParameters(_config.debugLog)
     _Panel.UpdateParameters(_config.panelActiveDuration, _config.panelVisibleDuration)
+    _Refresh.UpdateParameters(_config.debugLog)
 end
 
 local function CreateSettingsUI()
@@ -197,19 +207,39 @@ local function CreateSettingsUI()
         },
         {
             type = "submenu",
-            name = "Opponents Notice",
+            name = "Threat Notice",
             disabled = function()
                 return not _config.enabled
             end,
             controls = {
                 {
                     type = "checkbox",
-                    name = "Enable Notice",
+                    name = "Flash screen on Corrosive Armor / Onslaught",
                     getFunc = function()
                         return _config.noticeEnabled
                     end,
                     setFunc = function(enabled)
                         _config.noticeEnabled = enabled
+                        ApplySettings()
+                    end,
+                },
+            },
+        },
+        {
+            type = "submenu",
+            name = "Auto Refresh Opponents",
+            disabled = function()
+                return not _config.enabled or not _config.panelEnabled
+            end,
+            controls = {
+                {
+                    type = "checkbox",
+                    name = "Pin BG opponents when opening scoreboard",
+                    getFunc = function()
+                        return _config.refreshEnabled
+                    end,
+                    setFunc = function(enabled)
+                        _config.refreshEnabled = enabled
                         ApplySettings()
                     end,
                 },

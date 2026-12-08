@@ -111,6 +111,10 @@ function _Utilities.LogDebug(message)
     Log("[TacticalDisplay] |cCCCCCC" .. string.format(" %d: ", GetGameTimeMilliseconds()) .. message .. "|r")
 end
 
+function _Utilities.LogInfo(message)
+    Log("[TacticalDisplay] |cFFFFCC" .. string.format(" %d: ", GetGameTimeMilliseconds()) .. message .. "|r")
+end
+
 function _Utilities.LogError(message)
     Log("[TacticalDisplay] |cFF3030" .. string.format(" %d: ", GetGameTimeMilliseconds()) .. message .. "|r")
 end

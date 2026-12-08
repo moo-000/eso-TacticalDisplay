@@ -5,6 +5,7 @@ local _Panel = TacticalDisplay.Panel
 local _DoOpponentTimeTick = TacticalDisplay.Data.DoOpponentTimeTick
 local _OnOpponentUpdated = TacticalDisplay.Data.OnOpponentUpdated
 
+local _ClearTable = TacticalDisplay.Utilities.ClearTable
 local _FillDefaults = TacticalDisplay.Utilities.FillDefaults
 local _SortedKeys = TacticalDisplay.Utilities.SortedKeys
 
@@ -79,7 +80,7 @@ local function CreateRowAnimation(parent)
     scaleAnim:SetEasingFunction(ZO_EaseOutQuadratic)
 
     local fadeOutAnim = timeline:InsertAnimation(ANIMATION_ALPHA, parent, 0)
-    fadeOutAnim:SetAlphaValues(1, 0.33)
+    fadeOutAnim:SetAlphaValues(1, 0.4)
     fadeOutAnim:SetDuration(_opponentVisibleDuration * 1000 / 3 * 2)
 
     return timeline
@@ -134,7 +135,7 @@ local function CreateUI()
     _backdrop:SetExcludeFromResizeToFitExtents(true)
     _backdrop:SetAnchorFill(_window)
     _backdrop:SetDrawLayer(DL_BACKGROUND)
-    _backdrop:SetCenterColor(0.0, 0.0, 0.0, 0.3)
+    _backdrop:SetCenterColor(0.0, 0.0, 0.0, 0.4)
     _backdrop:SetEdgeColor(1.0, 1.0, 1.0, 0.5)
     _backdrop:SetEdgeTexture("EsoUI/Art/Tooltips/UI-Border.dds", 8, 8, 2, 0)
     _backdrop:SetMouseEnabled(false)
@@ -530,14 +531,15 @@ local function RemoveVisibleOpponentAt(index)
     end
 end
 
-local function InsertVisibleOpponentAtTop(opponent, activate)
+local function InsertVisibleOpponentAtTop(opponent, activate, pinned)
     if #_visibleOpponentEntries >= MAX_VISIBLE_OPPONENTS then
         RemoveVisibleOpponentAt(#_visibleOpponentEntries)
     end
 
     table.insert(_visibleOpponentEntries, 1, {
         opponent = opponent,
-        isActive = activate,
+        isActive = activate or false,
+        isPinned = pinned or false,
     })
     local row = table.remove(_opponentRows, #_visibleOpponentEntries)
     table.insert(_opponentRows, 1, row)
@@ -549,17 +551,22 @@ local function InsertVisibleOpponentAtTop(opponent, activate)
     end
 end
 
-local function AddOrUpdateVisibleOpponent(opponent, activate)
+local function AddOrUpdateVisibleOpponent(opponent, activate, pinned)
     for index, entry in ipairs(_visibleOpponentEntries) do
         if entry.opponent == opponent then
-            entry.isActive = activate
+            if activate ~= nil then
+                entry.isActive = activate
+            end
+            if pinned ~= nil then
+                entry.isPinned = pinned
+            end
             _opponentRows[index].needsRender = true
             _opponentRows[index].needsNotice = activate
             return index
         end
     end
 
-    InsertVisibleOpponentAtTop(opponent)
+    InsertVisibleOpponentAtTop(opponent, activate, pinned)
 end
 
 -------------------------------------------------------------------------------
@@ -577,8 +584,8 @@ local function CleanupOpponentEntries()
         local opponentEntry = _visibleOpponentEntries[index]
         local opponent = opponentEntry and opponentEntry.opponent
         if not opponent
-            or not opponent.lastSeen
-            or now - opponent.lastSeen >= _opponentVisibleDuration then
+            or (not opponentEntry.isPinned
+                and now - opponent.lastSeen >= _opponentVisibleDuration) then
             RemoveVisibleOpponentAt(index)
             changed = true
         else
@@ -605,13 +612,30 @@ local function CleanupOpponentEntries()
 end
 
 local function OnOpponentUpdated(opponent, activate)
-    AddOrUpdateVisibleOpponent(opponent, activate)
+    AddOrUpdateVisibleOpponent(opponent, activate, nil)
+    ScheduleRenderTask()
+end
+
+local function HideAllOpponents()
+    _ClearTable(_visibleOpponentEntries)
+    for _, row in ipairs(_opponentRows) do
+        row.needsAnchor = true
+        row.needsRender = true
+    end
+    ScheduleRenderTask()
+end
+
+local function PinOpponent(opponent)
+    AddOrUpdateVisibleOpponent(opponent, nil, true)
     ScheduleRenderTask()
 end
 
 -------------------------------------------------------------------------------
 -- Public functions
 -------------------------------------------------------------------------------
+
+_Panel.HideAllOpponents = HideAllOpponents
+_Panel.PinOpponent = PinOpponent
 
 function _Panel.Initialize(savedVars, debug)
     savedVars.panel = savedVars.panel or _defaults

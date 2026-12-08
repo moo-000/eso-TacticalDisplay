@@ -130,6 +130,8 @@ local function ResetOpponentSession(opponent)
             updatedProc = false,
         }
     end
+    opponent.lastSeen = opponent.lastSeen or 0
+    opponent.lastDied = opponent.lastDied or 0
     _EnsureOpponentSignature(opponent)
     _EnsureOpponentDamages(opponent)
     _ClearOpponentBuffs(opponent)

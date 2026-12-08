@@ -18,5 +18,6 @@ TacticalDisplayData.lua
 TacticalDisplayInspector.lua
 TacticalDisplayNotice.lua
 TacticalDisplayPanel.lua
+TacticalDisplayRefresh.lua
 TacticalDisplaySettings.lua
 TacticalDisplay.lua
