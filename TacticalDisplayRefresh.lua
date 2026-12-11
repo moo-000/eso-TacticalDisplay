@@ -13,6 +13,66 @@ local _LogError = TacticalDisplay.Utilities.LogError
 local _debugLog -- boolean
 
 -------------------------------------------------------------------------------
+-- Group members
+-------------------------------------------------------------------------------
+
+local _groupMembers = {}
+
+local function RefreshGroupMembers()
+    local current = {}
+
+    for i = 1, GetGroupSize() do
+        local unitTag = GetGroupUnitTagByIndex(i)
+
+        if unitTag and DoesUnitExist(unitTag) then
+            local rawName = GetUnitName(unitTag)
+            local name = zo_strformat(SI_PLAYER_NAME, rawName)
+            current[name] = true
+        end
+    end
+
+    for name in pairs(current) do
+        if not _groupMembers[name] then
+            _groupMembers[name] = true
+            if _debugLog then
+                _LogDebug(string.format("Added group member: %s", name))
+            end
+        end
+    end
+
+    for name in pairs(_groupMembers) do
+        if not current[name] then
+            _groupMembers[name] = nil
+            if _debugLog then
+                _LogDebug(string.format("Removed group member: %s", name))
+            end
+        end
+    end
+end
+
+local REFRESH_GROUP_NAME = "TacticalDisplay_Refresh_GroupMembers"
+local REFRESH_GROUP_DELAY_MS = 100
+
+local _refreshGroupScheduled = false
+
+local function DoRefreshGroup()
+    EVENT_MANAGER:UnregisterForUpdate(REFRESH_GROUP_NAME)
+    _refreshGroupScheduled = false
+    RefreshGroupMembers()
+end
+
+local function ScheduleRefreshGroup()
+    if _refreshGroupScheduled then
+        return
+    end
+    _refreshGroupScheduled = true
+
+    EVENT_MANAGER:RegisterForUpdate(REFRESH_GROUP_NAME, REFRESH_GROUP_DELAY_MS, DoRefreshGroup)
+end
+
+-------------------------------------------------------------------------------
+-- Battlegrounds
+-------------------------------------------------------------------------------
 
 local function OnBattlegroundGScoreboardUpdateRow(row)
     if not row or not row.data then
@@ -25,7 +85,9 @@ local function OnBattlegroundGScoreboardUpdateRow(row)
     end
 
     local opponentKey = zo_strformat(SI_PLAYER_NAME, data.characterName)
-    -- FIXME: exclude group members
+    if _groupMembers[opponentKey] then
+        return
+    end
 
     local opponent = _OpponentTable[opponentKey]
     if opponent then
@@ -81,7 +143,7 @@ function _Refresh.Initialize(savedVars, debug)
     end
 end
 
-local PLAYER_ACTIVATED_NAME = "TacticalDisplayRefresh_PlayerActivated"
+local PLAYER_ACTIVATED_NAME = "TacticalDisplay_Refresh_PlayerActivated"
 
 local _isRefreshEnabled
 
@@ -90,6 +152,9 @@ function _Refresh.Enable()
         return
     end
 
+    EVENT_MANAGER:RegisterForEvent(REFRESH_GROUP_NAME, EVENT_GROUP_MEMBER_JOINED, ScheduleRefreshGroup)
+    EVENT_MANAGER:RegisterForEvent(REFRESH_GROUP_NAME, EVENT_GROUP_MEMBER_LEFT, ScheduleRefreshGroup)
+    EVENT_MANAGER:RegisterForEvent(REFRESH_GROUP_NAME, EVENT_PLAYER_ACTIVATED, ScheduleRefreshGroup)
     EVENT_MANAGER:RegisterForEvent(PLAYER_ACTIVATED_NAME, EVENT_PLAYER_ACTIVATED, OnPlayerActivated)
     _isRefreshEnabled = true
 end
@@ -99,6 +164,9 @@ function _Refresh.Disable()
         return
     end
 
+    EVENT_MANAGER:UnregisterForEvent(REFRESH_GROUP_NAME, EVENT_GROUP_MEMBER_JOINED)
+    EVENT_MANAGER:UnregisterForEvent(REFRESH_GROUP_NAME, EVENT_GROUP_MEMBER_LEFT)
+    EVENT_MANAGER:UnregisterForEvent(REFRESH_GROUP_NAME, EVENT_PLAYER_ACTIVATED)
     EVENT_MANAGER:UnregisterForEvent(PLAYER_ACTIVATED_NAME, EVENT_PLAYER_ACTIVATED)
     _isRefreshEnabled = false
 end

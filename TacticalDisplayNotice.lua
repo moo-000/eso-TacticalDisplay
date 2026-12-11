@@ -186,7 +186,7 @@ function _Notice.Initialize(savedVars, debug)
     CreateUI()
 end
 
-local OPPONENT_UPDATE_NAME = "TacticalDisplayNotice_Update"
+local OPPONENT_UPDATE_NAME = "TacticalDisplay_Notice_Update"
 
 function _Notice.Enable()
     if _isNoticeEnabled then

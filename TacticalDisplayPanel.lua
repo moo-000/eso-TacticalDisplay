@@ -645,7 +645,7 @@ function _Panel.Initialize(savedVars, debug)
     CreateUI()
 end
 
-local OPPONENT_UPDATE_NAME = "TacticalDisplayPanel_Update"
+local OPPONENT_UPDATE_NAME = "TacticalDisplay_Panel_Update"
 
 function _Panel.Enable()
     if _isPanelEnabled then
