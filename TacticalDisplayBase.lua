@@ -176,6 +176,7 @@ local SIGNATURE_ABILITY_NAMES = {
     ["Pyrebrand"] = true,
     ["Scavenging Maw"] = { ["procRate"] = 0.1, ["maxProcs"] = 1 },
     ["Sliver Assault"] = { ["procRate"] = 0.2, ["maxProcs"] = 1 },
+    ["Sload's Semblance"] = { ["procRate"] = 1.0 / 6, ["maxProcs"] = 1 },
     ["Tarnished Nightmare"] = { ["procRate"] = 0.125, ["maxProcs"] = 1 },
     ["Vicious Death"] = true,
     -- Proc Sets: Monster sets
