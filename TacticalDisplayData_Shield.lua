@@ -12,6 +12,7 @@ local _HIDDEN_TARGET_NAMES = TacticalDisplay.Base.HIDDEN_TARGET_NAMES
 local _LogDebug = TacticalDisplay.Utilities.LogDebug
 
 local _debugLog -- boolean
+local _testMode -- include monsters
 
 local SHIELD_ACTION_RESULTS = {
     ACTION_RESULT_DAMAGE_SHIELDED,
@@ -95,6 +96,10 @@ local function OnShieldCombatEvent(
         return
     end
 
+    if not _testMode and sourceType ~= COMBAT_UNIT_TYPE_OTHER and targetType ~= COMBAT_UNIT_TYPE_OTHER then
+        return
+    end
+
     if hitValue == 0 then
         return
     end
@@ -135,6 +140,7 @@ function _Shield.Disable()
     EVENT_MANAGER:UnregisterForUpdate(UPDATE_CLEANUP_NAME)
 end
 
-function _Shield.UpdateParameters(debug)
+function _Shield.UpdateParameters(debug, testMode)
     _debugLog = debug
+    _testMode = testMode
 end

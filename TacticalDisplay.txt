@@ -15,6 +15,7 @@ TacticalDisplayData_Procs.lua
 TacticalDisplayData_Shield.lua
 TacticalDisplayData_Signature.lua
 TacticalDisplayData.lua
+TacticalDisplayInspector.xml
 TacticalDisplayInspector.lua
 TacticalDisplayNotice.lua
 TacticalDisplayPanel.lua

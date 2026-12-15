@@ -179,6 +179,10 @@ local function OnIncomingCombatEvent(
         return
     end
 
+    if not _testMode and sourceType ~= COMBAT_UNIT_TYPE_OTHER then
+        return
+    end
+
     if _HIDDEN_TARGET_NAMES[sourceName] then
         return
     end
@@ -240,11 +244,11 @@ local function OnIncomingCombatEvent(
 
     if not hideAttack then
         if _debugLog then
-            _LogDebug(string.format("Incoming from [%s]: %d %s, %d+%d+%d %s: %d %d %d",
+            _LogDebug(string.format("Incoming from [%s]: %d %s, %d+%d+%d %s: %d %d(%d) %d(%d)",
                 opponentKey, abilityId, abilityName,
                 hitValue, overflow, shieldedDamage,
                 (isCritical and "C" or "") .. (isBlocked and "B" or ""),
-                result, sourceUnitId, targetUnitId))
+                result, sourceUnitId, sourceType, targetUnitId, targetType))
         end
         _InvokeCallbackList(_onOpponentUpdated, opponent, true)
     end
@@ -273,6 +277,10 @@ local function OnOutgoingCombatEvent(
     if (targetType == COMBAT_UNIT_TYPE_PLAYER and sourceType == COMBAT_UNIT_TYPE_PLAYER)
         or not targetName or targetName == ""
         or not abilityName or abilityName == "" then
+        return
+    end
+
+    if not _testMode and targetType ~= COMBAT_UNIT_TYPE_OTHER then
         return
     end
 
@@ -316,12 +324,12 @@ local function OnOutgoingCombatEvent(
     end
 
     if _debugLog then
-        _LogDebug(string.format("Outgoing to [%s]: %d %s, %d+%d+%d %s(%d%%): %d %d %d",
+        _LogDebug(string.format("Outgoing to [%s]: %d %s, %d+%d+%d %s(%d%%): %d %d(%d) %d(%d)",
             opponentKey, abilityId, abilityName,
             hitValue, overflow, shieldedDamage,
             (isCritical and "C" or "") .. (isBlocked and "B" or ""),
             opponent.lastMitigation,
-            result, sourceUnitId, targetUnitId))
+            result, sourceUnitId, sourceType, targetUnitId, targetType))
     end
 
     _InvokeCallbackList(_onOpponentUpdated, opponent, true)
@@ -350,6 +358,10 @@ local function OnOutgoingKillingEvent(
     if (targetType == COMBAT_UNIT_TYPE_PLAYER and sourceType == COMBAT_UNIT_TYPE_PLAYER)
         or not targetName or targetName == ""
         or not abilityName or abilityName == "" then
+        return
+    end
+
+    if not _testMode and targetType ~= COMBAT_UNIT_TYPE_OTHER then
         return
     end
 
@@ -410,14 +422,6 @@ local function RegisterForCombatEvents()
                 ) then
                 _LogError(string.format("Failed to apply filter for %s", inReg))
             end
-            if not _testMode then
-                if not EVENT_MANAGER:AddFilterForEvent(
-                        inReg, EVENT_COMBAT_EVENT,
-                        REGISTER_FILTER_SOURCE_COMBAT_UNIT_TYPE, COMBAT_UNIT_TYPE_OTHER
-                    ) then
-                    _LogError(string.format("Failed to apply player filter for %s", inReg))
-                end
-            end
             _combatEventRegistrations[#_combatEventRegistrations + 1] = inReg
         end
 
@@ -433,14 +437,6 @@ local function RegisterForCombatEvents()
                     REGISTER_FILTER_COMBAT_RESULT, actionResult
                 ) then
                 _LogError(string.format("Failed to apply filter for %s", outReg))
-            end
-            if not _testMode then
-                if not EVENT_MANAGER:AddFilterForEvent(
-                        outReg, EVENT_COMBAT_EVENT,
-                        REGISTER_FILTER_TARGET_COMBAT_UNIT_TYPE, COMBAT_UNIT_TYPE_OTHER
-                    ) then
-                    _LogError(string.format("Failed to apply player filter for %s", outReg))
-                end
             end
             _combatEventRegistrations[#_combatEventRegistrations + 1] = outReg
         end
@@ -531,6 +527,6 @@ function _Data.UpdateParameters(debug, minDamage, testMode, signatureTTL)
     _Data.Damages.UpdateParameters(debug)
     _Data.Mitigation.UpdateParameters(debug)
     _Data.Procs.UpdateParameters(debug)
-    _Data.Shield.UpdateParameters(debug)
+    _Data.Shield.UpdateParameters(debug, testMode)
     _Data.Signature.UpdateParameters(debug, testMode, signatureTTL)
 end
