@@ -466,7 +466,7 @@ _Data.DoOpponentTimeTick = DoOpponentTimeTick
 _Data.OnOpponentUpdated = _onOpponentUpdated
 
 function _Data.Initialize(savedVars, debug)
-    _debugLog = debug
+    _debugLog = debug.data
 
     local serverName = GetWorldName()
     savedVars.data = savedVars.data or {}
@@ -476,12 +476,12 @@ function _Data.Initialize(savedVars, debug)
     _opponentTable = savedVars.data[serverName].opponentTable
     _Data.OpponentTable = _opponentTable
 
-    _Data.Buffs.Initialize(savedVars, debug)
-    _Data.Damages.Initialize(savedVars, debug)
-    _Data.Mitigation.Initialize(savedVars, debug)
-    _Data.Procs.Initialize(savedVars, debug)
-    _Data.Shield.Initialize(savedVars, debug)
-    _Data.Signature.Initialize(savedVars, debug)
+    _Data.Buffs.Initialize(savedVars, debug.buffs)
+    _Data.Damages.Initialize(savedVars, debug.damages)
+    _Data.Mitigation.Initialize(savedVars, debug.mitigation)
+    _Data.Procs.Initialize(savedVars, debug.procs)
+    _Data.Shield.Initialize(savedVars, debug.shield)
+    _Data.Signature.Initialize(savedVars, debug.signature)
 
     for _, opponent in pairs(_opponentTable) do
         ResetOpponentSession(opponent)
@@ -519,14 +519,14 @@ function _Data.Disable()
 end
 
 function _Data.UpdateParameters(debug, minDamage, testMode, signatureTTL)
-    _debugLog = debug
+    _debugLog = debug.data
     _minDamage = minDamage
     _testMode = testMode
 
-    _Data.Buffs.UpdateParameters(debug)
-    _Data.Damages.UpdateParameters(debug)
-    _Data.Mitigation.UpdateParameters(debug)
-    _Data.Procs.UpdateParameters(debug)
-    _Data.Shield.UpdateParameters(debug, testMode)
-    _Data.Signature.UpdateParameters(debug, testMode, signatureTTL)
+    _Data.Buffs.UpdateParameters(debug.buffs)
+    _Data.Damages.UpdateParameters(debug.damages)
+    _Data.Mitigation.UpdateParameters(debug.mitigation)
+    _Data.Procs.UpdateParameters(debug.procs)
+    _Data.Shield.UpdateParameters(debug.shield, testMode)
+    _Data.Signature.UpdateParameters(debug.signature, testMode, signatureTTL)
 end

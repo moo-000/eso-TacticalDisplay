@@ -17,7 +17,20 @@ local _FillDefaults = TacticalDisplay.Utilities.FillDefaults
 local _config
 local _defaults = {
     enabled = true,
-    debugLog = false,
+    debugLogs = {
+        base = false,
+        data = {
+            data = false,
+            buffs = false,
+            damages = false,
+            mitigation = false,
+            procs = false,
+            shield = false,
+            signature = false,
+        },
+        notice = false,
+        refresh = false,
+    },
     minDamage = 400,
     testMode = false,
     signatureTTL = 600,
@@ -73,11 +86,126 @@ local function RebuildDBAndApply()
 end
 
 local function UpdateParameters()
-    _Base.UpdateParameters(_config.debugLog)
-    _Data.UpdateParameters(_config.debugLog, _config.minDamage, _config.testMode, _config.signatureTTL)
-    _Notice.UpdateParameters(_config.debugLog)
+    _Base.UpdateParameters(_config.debugLogs.base)
+    _Data.UpdateParameters(_config.debugLogs.data, _config.minDamage, _config.testMode, _config.signatureTTL)
+    _Notice.UpdateParameters(_config.debugLogs.notice)
     _Panel.UpdateParameters(_config.panelActiveDuration, _config.panelVisibleDuration)
-    _Refresh.UpdateParameters(_config.debugLog)
+    _Refresh.UpdateParameters(_config.debugLogs.refresh)
+end
+
+local function ListDebugLogControls()
+    return {
+        {
+            type = "checkbox",
+            name = "Base: Game data parsing",
+            getFunc = function()
+                return _config.debugLogs.base
+            end,
+            setFunc = function(enabled)
+                _config.debugLogs.base = enabled
+                UpdateParameters()
+            end,
+        },
+        {
+            type = "checkbox",
+            name = "Data: Combat events",
+            getFunc = function()
+                return _config.debugLogs.data.data
+            end,
+            setFunc = function(enabled)
+                _config.debugLogs.data.data = enabled
+                UpdateParameters()
+            end,
+        },
+        {
+            type = "checkbox",
+            name = "Data-Buffs: Corrosive/Onslaught tracking",
+            getFunc = function()
+                return _config.debugLogs.data.buffs
+            end,
+            setFunc = function(enabled)
+                _config.debugLogs.data.buffs = enabled
+                UpdateParameters()
+            end,
+        },
+        {
+            type = "checkbox",
+            name = "Data-Damages: Opponent DPS tracking",
+            getFunc = function()
+                return _config.debugLogs.data.damages
+            end,
+            setFunc = function(enabled)
+                _config.debugLogs.data.damages = enabled
+                UpdateParameters()
+            end,
+        },
+        {
+            type = "checkbox",
+            name = "Data-Mitigation: Opponent defense tracking",
+            getFunc = function()
+                return _config.debugLogs.data.mitigation
+            end,
+            setFunc = function(enabled)
+                _config.debugLogs.data.mitigation = enabled
+                UpdateParameters()
+            end,
+        },
+        {
+            type = "checkbox",
+            name = "Data-Procs: Opponent proc abilities and proc sets",
+            getFunc = function()
+                return _config.debugLogs.data.procs
+            end,
+            setFunc = function(enabled)
+                _config.debugLogs.data.procs = enabled
+                UpdateParameters()
+            end,
+        },
+        {
+            type = "checkbox",
+            name = "Data-Shield: Shield events tracking",
+            getFunc = function()
+                return _config.debugLogs.data.shield
+            end,
+            setFunc = function(enabled)
+                _config.debugLogs.data.shield = enabled
+                UpdateParameters()
+            end,
+        },
+        {
+            type = "checkbox",
+            name = "Data-Signature: Opponent signature abilities",
+            getFunc = function()
+                return _config.debugLogs.data.signature
+            end,
+            setFunc = function(enabled)
+                _config.debugLogs.data.signature = enabled
+                UpdateParameters()
+            end,
+        },
+        {
+            type = "checkbox",
+            name = "Notice: Threat Notice UI",
+            getFunc = function()
+                return _config.debugLogs.notice
+            end,
+            setFunc = function(enabled)
+                _config.debugLogs.notice = enabled
+                UpdateParameters()
+            end,
+        },
+        {
+            type = "checkbox",
+            name = "Refresh: Zone/BG opponent refresh",
+            getFunc = function()
+                return _config.debugLogs.refresh
+            end,
+            setFunc = function(enabled)
+                _config.debugLogs.refresh = enabled
+                UpdateParameters()
+            end,
+        },
+    }
 end
 
 local function CreateSettingsUI()
@@ -254,17 +382,6 @@ local function CreateSettingsUI()
             controls = {
                 {
                     type = "checkbox",
-                    name = "Enable Logging to Chat",
-                    getFunc = function()
-                        return _config.debugLog
-                    end,
-                    setFunc = function(enabled)
-                        _config.debugLog = enabled
-                        UpdateParameters()
-                    end,
-                },
-                {
-                    type = "checkbox",
                     name = "Enable Test Mode for development",
                     getFunc = function()
                         return _config.testMode
@@ -306,15 +423,22 @@ local function CreateSettingsUI()
                 },
             },
         },
+        {
+            type = "submenu",
+            name = "Debug Logging",
+            controls = ListDebugLogControls(),
+        },
     })
 end
 
 function _Settings.CreateSavedVars()
     local savedVars = ZO_SavedVars:NewAccountWide("TacticalDisplaySavedVariables", SAVED_VARS_VERSION, nil, {})
-    return savedVars, savedVars.settings and savedVars.settings.debugLog
+    local debugLogs = savedVars.settings and savedVars.settings.debugLogs or {}
+    _FillDefaults(debugLogs, _defaults.debugLogs)
+    return savedVars, debugLogs
 end
 
-function _Settings.Initialize(savedVars, debug)
+function _Settings.Initialize(savedVars)
     savedVars.settings = savedVars.settings or _defaults
     _config = savedVars.settings
     _FillDefaults(_config, _defaults)

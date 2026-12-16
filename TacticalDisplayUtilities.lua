@@ -32,13 +32,23 @@ function _Utilities.CountTable(tbl)
     return count
 end
 
-function _Utilities.FillDefaults(tbl, defaults)
-    for key, value in pairs(defaults) do
-        if tbl[key] == nil then
-            tbl[key] = value
+local function FillDefaults(tbl, defaults)
+    for key, fallback in pairs(defaults) do
+        local value = tbl[key]
+        if type(fallback) == "table" then
+            if type(value) ~= "table" then
+                value = {}
+                tbl[key] = value
+            end
+            FillDefaults(value, fallback)
+        elseif value == nil then
+            tbl[key] = fallback
+        elseif type(value) ~= type(fallback) then
+            tbl[key] = fallback
         end
     end
 end
+_Utilities.FillDefaults = FillDefaults
 
 function _Utilities.SortedKeys(tbl)
     local keyTable = {}
@@ -142,6 +152,6 @@ end
 -- Init
 -------------------------------------------------------------------------------
 
-function _Utilities.Initialize(savedVars, debug)
+function _Utilities.Initialize()
     EVENT_MANAGER:RegisterForEvent(ON_PLAYER_ACTIVATED_NAME, EVENT_PLAYER_ACTIVATED, OnPlayerActivated)
 end

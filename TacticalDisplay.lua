@@ -11,16 +11,16 @@ local function OnAddonLoaded(_, addonName)
 
     EVENT_MANAGER:UnregisterForEvent(LOAD_EVENT_NAME, EVENT_ADD_ON_LOADED)
 
-    local savedVars, debugLog = _TacticalDisplay.Settings.CreateSavedVars()
+    local savedVars, debugLogs = _TacticalDisplay.Settings.CreateSavedVars()
 
-    _TacticalDisplay.Utilities.Initialize(savedVars, debugLog)
-    _TacticalDisplay.Base.Initialize(savedVars, debugLog)
-    _TacticalDisplay.Data.Initialize(savedVars, debugLog)
-    _TacticalDisplay.Inspector.Initialize(savedVars, debugLog)
-    _TacticalDisplay.Notice.Initialize(savedVars, debugLog)
-    _TacticalDisplay.Panel.Initialize(savedVars, debugLog)
-    _TacticalDisplay.Refresh.Initialize(savedVars, debugLog)
-    _TacticalDisplay.Settings.Initialize(savedVars, debugLog)
+    _TacticalDisplay.Utilities.Initialize()
+    _TacticalDisplay.Base.Initialize(savedVars, debugLogs.base)
+    _TacticalDisplay.Data.Initialize(savedVars, debugLogs.data)
+    _TacticalDisplay.Inspector.Initialize(savedVars)
+    _TacticalDisplay.Notice.Initialize(savedVars, debugLogs.notice)
+    _TacticalDisplay.Panel.Initialize(savedVars)
+    _TacticalDisplay.Refresh.Initialize(savedVars, debugLogs.refresh)
+    _TacticalDisplay.Settings.Initialize(savedVars)
 end
 
 EVENT_MANAGER:RegisterForEvent(LOAD_EVENT_NAME, EVENT_ADD_ON_LOADED, OnAddonLoaded)

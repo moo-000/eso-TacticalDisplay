@@ -637,7 +637,7 @@ end
 _Panel.HideAllOpponents = HideAllOpponents
 _Panel.PinOpponent = PinOpponent
 
-function _Panel.Initialize(savedVars, debug)
+function _Panel.Initialize(savedVars)
     savedVars.panel = savedVars.panel or _defaults
     _config = savedVars.panel
     _FillDefaults(_config, _defaults)

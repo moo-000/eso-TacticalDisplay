@@ -7,7 +7,6 @@ local _HideAllOpponents = TacticalDisplay.Panel.HideAllOpponents
 local _PinOpponent = TacticalDisplay.Panel.PinOpponent
 
 local _LogDebug = TacticalDisplay.Utilities.LogDebug
-local _LogInfo = TacticalDisplay.Utilities.LogInfo
 local _LogError = TacticalDisplay.Utilities.LogError
 
 local _debugLog -- boolean
@@ -96,7 +95,9 @@ local function OnBattlegroundGScoreboardUpdateRow(row)
         end
         _PinOpponent(opponent)
     else
-        _LogInfo(string.format("Cannot pin opponent: %s", opponentKey))
+        if _debugLog then
+            _LogDebug(string.format("Cannot pin opponent: %s", opponentKey))
+        end
     end
 end
 
